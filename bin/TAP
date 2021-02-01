@@ -175,9 +175,9 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             elif h3model == 'sphinx':
                 try:
                     if verbose:
-                        subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--id_threshold","1.000","-v","--web","--sphinx"])
+                        subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--id_threshold","1.000","-v","--web","--sphinx","--target_name",abbrev_name])
                     else:
-                        subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--id_threshold","1.000","--web","--sphinx"])
+                        subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--id_threshold","1.000","--web","--sphinx","--target_name",abbrev_name])
                     fo.write("ABodyBuilder was able to generate a model for this heavy/light chain pairing\n")
                     fo.write("ABodyBuilder models are stored in "+str(output)+"/Final_Models/\n")
                 except:

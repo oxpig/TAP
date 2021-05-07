@@ -546,7 +546,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                 if d < 4.0:       #Arbitrary cutoff distance, here 4.0A, to assign non-CDR residue as being in the "CDR neighbourhood".
                                         if r2 not in cdr_vicinity:
                                                 cdr_vicinity.append(r2)     #Add this one if not already in the list!
-                                                break
+                                                
                 #print residues
 
                 if number_light_fv_residues != 0:

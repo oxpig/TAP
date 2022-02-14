@@ -186,12 +186,12 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
                     return 
 
             #Change file name of the output files
-            if os.path.exists(os.path.join("Raw_Model_Outputs", abbrev_name)):
-                shutil.rmtree(os.path.join("Raw_Model_Outputs", abbrev_name))
-            subprocess.call(["mv",abbrev_name,"Raw_Model_Outputs/"+str(heavy_name[:-2])])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/"+abbrev_name+"_rank1_imgt_scheme.pdb","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model.pdb"])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/modelling_details.jsonp","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model_Details.json"])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Sequence_Liabilities.json"])
+#            if os.path.exists(os.path.join("Raw_Model_Outputs", abbrev_name)):
+#                shutil.rmtree(os.path.join("Raw_Model_Outputs", abbrev_name))
+#            subprocess.call(["mv",abbrev_name,"Raw_Model_Outputs/"+str(heavy_name[:-2])])
+#            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/"+abbrev_name+"_rank1_imgt_scheme.pdb","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model.pdb"])
+#            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/modelling_details.jsonp","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model_Details.json"])
+#            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Sequence_Liabilities.json"])
 
             if verbose: 
                 print(linedivide + "ABodyBuilder successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")

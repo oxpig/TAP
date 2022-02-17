@@ -8,7 +8,7 @@ import torch
 torch.set_num_threads(1) # Otherwise torch will use all CPUs available
 import joblib
 
-def call_ABodyBuilderML(model_id, HL_sequence):
+def call_ABodyBuilder(model_id, HL_sequence):
 
     # set up
     outdir = os.path.join(workdir, model_id)
@@ -26,14 +26,15 @@ def call_ABodyBuilderML(model_id, HL_sequence):
     
     # execute modelling
     sabbox_path = "/data/pegasus/fboyles/sabbox/sabbox_singularity/sabbox.sif"
-    datadir = "/data/pegasus/sanjuan/"
+    datadir = "/data/pegasus/sanjuan/TAP_data"
     cmd = ["singularity", "exec",
-           "--bind",datadir+outdir+":/output",
+           "--bind",os.path.join(datadir,outdir)+":/output",
            sabbox_path, "ABodyBuilder",
+           "--verbose",
            "--light", L_sequence,
            "--heavy", H_sequence,
            "--fread_only",
-           "--id_threshold", str(0.99),
+           "--id_threshold", "1.000",
            "--path", "/output"
           ]
     

@@ -10,18 +10,18 @@ import joblib
 
 def call_ABodyBuilderML(model_id, HL_sequence):
     ABodyBuilder="/data/dragon000/sanjuan/research/ABodyBuilder/bin/ABodyBuilder"
-    ###########################################################
+
     # set up
     outdir = os.path.join(workdir, model_id)
     subprocess.run(['mkdir',outdir])
     
     H_sequence, L_sequence = HL_sequence.split("/")
-    ###########################################################
+    
     # initiate logging
     logfile_name = os.path.basename(outdir.rstrip('/'))+'.log'
     logfile_path = os.path.join(outdir, logfile_name)
     log = open(logfile_path,'w')    
-    ###########################################################
+    
     log.write("Starting modelling: "+model_id+"\n")
     tic = time.perf_counter()
     
@@ -39,7 +39,7 @@ def call_ABodyBuilderML(model_id, HL_sequence):
                             stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT
                            )
-    ###########################################################
+    
     # logging modelling verbose output
     for line in proc.stdout:
         log.write(line.decode('utf-8'))

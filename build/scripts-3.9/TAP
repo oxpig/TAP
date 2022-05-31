@@ -447,7 +447,7 @@ if __name__ == "__main__":
         job_params = {}
 
         for pdb in glob.glob(args.model_folder+"/*pdb"):
-            job_params[pdb] = [pdb,h_scale,output,h3_modeller,web,verbose]
+            job_params[pdb] = [pdb,h_scale,output,web,verbose]
 
         subprocess.call(["mkdir",args.model_folder+"/Final_Models/"])
         subprocess.call(["mkdir",args.model_folder+"/tmp/"])

@@ -272,7 +272,7 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
         return {}
 
 
-def tap_protocol_model_mode(model_path,h_scale,output,h3_modeller,web,verbose):  #user supplies the directory where all the models sit
+def tap_protocol_model_mode(model_path,h_scale,output,web,verbose):  #user supplies the directory where all the models sit
 
     model_name = model_path.split('/')[-1][:-4]
     full_model_root = "/".join(os.path.abspath(model_path).split('/')[0:-1])
@@ -324,7 +324,6 @@ if __name__ == "__main__":
     parser.add_argument('--hscale',dest='h_scale',default=0,help='Hydrophobicity Scale: 0 for Kyte and Doolittle, 1 for Whimley and White, 2 for Hessa et al, 3 for Eisenberg and McLachlan, 4 for Black and Mould. Defaults to Kyte and Doolittle.')
     parser.add_argument('--name',dest='name',default='Fv1',help='Sequence or dataset name. Defaulted to Fv1 for a single sequence.')
     parser.add_argument('--output',dest='output',help='The folder to which TAP should send all outputs',default='TAP_output',type=os.path.abspath)
-    parser.add_argument('--h3model',dest='h3_modeller',default='modeller',help='The tool that ABodyBuilder will use to model your loop if FREAD fails')
     parser.add_argument('--web','-w',action='store_true',default=False, help="Flag that this is being running for the web front end. JSON files will be written.", dest="web")
     parser.add_argument('--verbose','-v',action='store_true',default=False, help="Turns on verbose output. Only for runs using 1 core.", dest="verbose")
     parser.add_argument('--ncores',dest='ncores',default=1,help='The number of cores TAP should use for this run.')
@@ -448,7 +447,7 @@ if __name__ == "__main__":
         job_params = {}
 
         for pdb in glob.glob(args.model_folder+"/*pdb"):
-            job_params[pdb] = [pdb,h_scale,output,h3_modeller,web,verbose]
+            job_params[pdb] = [pdb,h_scale,output,web,verbose]
 
         subprocess.call(["mkdir",args.model_folder+"/Final_Models/"])
         subprocess.call(["mkdir",args.model_folder+"/tmp/"])

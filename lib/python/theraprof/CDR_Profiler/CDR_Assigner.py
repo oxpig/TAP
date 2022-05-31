@@ -79,7 +79,7 @@ def find_all_regions(output_name,numbering,Chain):
 #The ANARCI function#
 def anarci_fun(name,sequence, ncores):
 	anarci_tuple = (name,sequence)
-	output = run_anarci([anarci_tuple], scheme='imgt', assign_germline = True, allowed_species = ['human','mouse'], ncpu= ncores)		#Uses the new version of ANARCI, 1.2, which can do parallel! Restriction to human and mouse HMMs since some new species HMMs can throw off numbering accuracy and TAP not designed for nanobodies
+	output = run_anarci([anarci_tuple], scheme='imgt', assign_germline = True, ncpu= ncores)		#Uses the new version of ANARCI, 1.2, which can do parallel!
 	return output
 
 ###################################################################

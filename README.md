@@ -1,5 +1,5 @@
 ```
-####################################################################################################
+#######################################################################################
 
                       __/\\\\\\\\\\\\\\___/\\\\\\\\____/\\\\\\\\\\____
                        _\///////\\/////__/\\\\\\\\\\\__\//////////\\___
@@ -14,11 +14,11 @@
 
                                      THE THERAPEUTIC ANTIBODY PROFILER
 
-####################################################################################################
+#######################################################################################
 ```
 # About
 
-This software was developed in the _Oxford Protein Informatics Group_([OPIG](http://opig.stats.ox.ac.uk/)), Department of Statistics, 
+This software was developed in the _Oxford Protein Informatics Group_ ([OPIG](http://opig.stats.ox.ac.uk/)), Department of Statistics, 
 University of Oxford.
 
 **Authors**
@@ -47,20 +47,20 @@ or
 `python setup.py install --home='$HOME_DIR'`
 # Usage
 
-Input sequences must be in the format `[heavy chain]/[light chain]`.
-
-For a single sequence:
+* For a single sequence
 
 `TAP -s QVKLQESGAELARPGASVKLSCKASGYTFTNYWMQWVKQRPGQGLDWIGAIYPGDGNTRYTHKFKGKATLTADKSSSTAYMQLSSLASEDSGVYYCARGEGNYAWFAYWGQGTTVTVSS/DIELTQSPASLSASVGETVTITCQASENIYSYLAWHQQKQGKSPQLLVYNAKTLAGGVSSRFSGSGSGTHFSLKIKSLQPEDFGIYYCQHHYGILPTFGGGTKLEIK`
 
-For multiple sequences in a FASTA file:
+Input sequences must be in the format `[heavy chain]/[light chain]`.
+
+* For multiple sequences in a FASTA file
 
 `TAP -f seqs.fasta`
 
-For a folder with already available PDB models:
+* For a folder with already available PDB models
 
 `TAP -m folder_with_pdb`
 
-For more options and information, run 'TAP --help'.
+For more options and information, run `TAP --help`.
 
 

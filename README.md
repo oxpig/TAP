@@ -18,10 +18,10 @@
 ```
 # About
 
-This software was developed in the Oxford Protein Informatics Group, Department of Statistics, 
+This software was developed in the _Oxford Protein Informatics Group_((OPIG)[https://www.pnas.org/doi/10.1073/pnas.1810576116]), Department of Statistics, 
 University of Oxford
 
-_Authors_
+**Authors**
 
 * Matthew I. J. Raybould (Oxford), 
 * Claire Marks (Oxford), Konrad Krawczyk (Oxford), 
@@ -35,12 +35,10 @@ _Authors_
 If you are using this resource for a publication, please cite the following paper:
 
 ```
-Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., Bujotzek, A., Shi, 
+(Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., Bujotzek, A., Shi, 
 J. & Deane, C.M. (2019) Five Computational Developability Guidelines for Therapeutic Antibody 
-Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030
+Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030)[https://www.pnas.org/doi/10.1073/pnas.1810576116]
 ```
-####################################################################################################
-
 # Installation
 
 `python setup.py install --user`
@@ -48,9 +46,6 @@ Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030
 or
 
 `python setup.py install --home='$HOME_DIR'`
-
-####################################################################################################
-
 # Usage
 
 Input sequences must be in the format `[heavy chain]/[light chain]`.
@@ -68,7 +63,5 @@ For a folder with already available PDB models:
 `TAP -m folder_with_pdb`
 
 For more options and information, run 'TAP --help'.
-
-####################################################################################################
 
 

@@ -152,17 +152,18 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
 
             fo.write("CDR lengths/sequences and amino acid compositions are stored in "+str(output)+"/Outputs/\n")
 
-            if verbose: print(linedivide + "Calling ABodyBuilder to model your Fv\n\n")
+            if verbose: print(linedivide + "Calling ABodyBuilder-ML to model your Fv\n\n")
 
             # Patht to ABodyBuilder-ML: uses ABlooper CDR-modelling
-            ABBML_PATH = '/sabdab-sabpred/code/ABodyBuilder/bin/ABodyBuilder' # THIS WORKS FOR THE CONTAINER
+            # ABBML_PATH = '/sabdab-sabpred/code/ABodyBuilder/bin/ABodyBuilder' # THIS WORKS FOR THE CONTAINER
 
             try:
                 if verbose:
                     # Enable openmm CDR refinement and PEARS sidechains
-                    subprocess.call([ABBML_PATH,"--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-v","--web","--target_name",abbrev_name])
+                    # NOTE: ABodyBuilder version is ABodyBuiler-ML (with ABlooper for CDR modelling)
+                    subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-v","--web","--target_name",abbrev_name])
                 else:
-                    subprocess.call([ABBML_PATH,"--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-q","--web","--target_name",abbrev_name])
+                    subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-q","--web","--target_name",abbrev_name])
                 fo.write("ABodyBuilder-ML was able to generate a model for this heavy/light chain pairing\n")
             except:
                 print("ABodyBuilder-ML failed to generate a model for your antibody")
@@ -178,7 +179,7 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Sequence_Liabilities.json"])
 
             if verbose: 
-                print(linedivide + "ABodyBuilder successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")
+                print(linedivide + "ABodyBuilder-ML successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")
         
             if verbose:
                 print(linedivide + "Finally, calculating surface hydrophobicity and charge properties for your Fv at pH 7.4 (with salt-bridge correction)...\n\n")

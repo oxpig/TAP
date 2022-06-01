@@ -18,7 +18,7 @@
 ```
 # About
 
-This software was developed in the _Oxford Protein Informatics Group_((OPIG)[http://opig.stats.ox.ac.uk/]), Department of Statistics, 
+This software was developed in the _Oxford Protein Informatics Group_([OPIG](http://opig.stats.ox.ac.uk/)), Department of Statistics, 
 University of Oxford.
 
 **Authors**
@@ -34,9 +34,9 @@ University of Oxford.
 
 If you are using this resource for a publication, please cite the following paper:
 
-(Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., Bujotzek, A., Shi, 
+[Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., Bujotzek, A., Shi, 
 J. & Deane, C.M. (2019) Five Computational Developability Guidelines for Therapeutic Antibody 
-Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030)[https://www.pnas.org/doi/10.1073/pnas.1810576116]
+Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030](https://www.pnas.org/doi/10.1073/pnas.1810576116)
 
 # Installation
 

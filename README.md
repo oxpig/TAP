@@ -48,12 +48,11 @@ or
 
 **Requirements**
 
-```
 - [ANARCI](https://github.com/oxpig/ANARCI)
-- SAbDab
-- PEARS
-- ABlooper
-- ABodyBuilder
+- [SAbDab](https://github.com/oxpig/SAbDab)
+- [PEARS](https://github.com/oxpig/PEARS)
+- [ABlooper](https://github.com/oxpig/ABlooper)
+- [ABodyBuilder](https://github.com/oxpig/ABodyBuilder)
 ```
 # Usage
 

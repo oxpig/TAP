@@ -45,6 +45,16 @@ Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030
 or
 
 `python setup.py install --home='$HOME_DIR'`
+
+**Requirements**
+
+```
+- [ANARCI](https://github.com/oxpig/ANARCI)
+- SAbDab
+- PEARS
+- ABlooper
+- ABodyBuilder
+```
 # Usage
 
 * For a single sequence

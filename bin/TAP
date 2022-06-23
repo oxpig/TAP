@@ -56,9 +56,9 @@ def assign_flag(metric, value):
     
     # Total CDR Length (L)
     if metric == "L":
-        if   value <  37 or  value >  63:
+        if   value <  38 or  value >  63:
             return "red"
-        elif value >= 37 and value <= 43:
+        elif value >= 38 and value <= 43:
             return "amber"
         elif value >= 55 and value <= 63:
             return "amber"
@@ -67,38 +67,38 @@ def assign_flag(metric, value):
             
     # Patches of surface hydrophobicity (PSH)
     elif metric == "PSH":
-        if   value <  89.9 or  value >  208.67:
+        if   value <  77.58 or  value >  182.49:
             return "red"
-        elif value >= 89.9 and value <= 116.3:
+        elif value >= 77.58 and value <= 94.92:
             return "amber"
-        elif value >= 173.52 and value <= 208.67:
+        elif value >= 151.07 and value <= 182.49:
             return "amber"
         else:
             return "green"
 
     # Patches of positive charge (PPC)
     elif metric == "PPC":
-        if   value > 3.74:
+        if   value > 3.71:
             return "red"
-        elif value >= 1.26 and value <= 3.74:
+        elif value >= 1.30 and value <= 3.71:
             return "amber"
         else:
             return "green"
             
     # Patches of negative charge (PNC)
     elif metric == "PNC":
-        if   value > 4.25:
+        if   value > 3.65:
             return "red"
-        elif value >= 1.84 and value <= 4.25:
+        elif value >= 1.97 and value <= 3.65:
             return "amber"
         else:
             return "green"
             
     # Structural Fv Charge Symmetry Parameter (SFvCSP)
     elif metric == "SFvCSP":
-        if   value < -19.50:
+        if   value < -19.60:
             return "red"
-        elif value >= -19.50 and value <= -5.7:
+        elif value >= -19.60 and value <= -4.95:
             return "amber"
         else:
             return "green"

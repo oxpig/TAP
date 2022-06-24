@@ -2,3 +2,4 @@
 data/
 TAP_example_output/
 nohup.out
+build/

@@ -2,5 +2,8 @@
 data/
 TAP_example_output/
 nohup.out
+<<<<<<< HEAD
 *.pyc
+=======
+>>>>>>> 122ed87f0ee3574101e94a7fbe668cdfa0684560
 build/

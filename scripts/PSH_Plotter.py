@@ -34,6 +34,7 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_lower,amber_lower,amber
         bins=50
         #ax.hist(ngs_jaro_cdrhasa, bins, weights=ngs_jaro_weights, color='red',alpha=0.60,edgecolor='black',linewidth=1.0,label='Human NGS Models')
         ax.hist(ther_cdrhasa, bins, weights=ther_weights,color='blue',alpha=0.60,edgecolor='black',linewidth=1.0,label='137CST Models')
+        plt.xlim(60,250)
         ax.axvline(red_lower,c='red',linestyle='dashed')    #lower red flag
         ax.axvline(amber_lower,c='orange',linestyle='dashed')    #lower amber flag
         ax.axvline(amber_upper,c='orange',linestyle='dashed')    #upper amber flag

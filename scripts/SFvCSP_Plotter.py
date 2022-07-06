@@ -34,6 +34,7 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_lower,amber_lower):
     bins=30
 	
     ax.hist(ther_cdrhasa, bins, weights=ther_weights,color='blue',alpha=0.60,edgecolor='black',linewidth=1.0,label='Therapeutics')
+    plt.xlim(-40,40)
     ax.axvline(red_lower,c='red',linestyle='dashed')   #lower red flag
     ax.axvline(amber_lower,c='orange',linestyle='dashed')    #lower amber flag
     ax.axvline(0,c='black')   #A placeholder for the "currently tested antibody" line     NB: all above values will need correction

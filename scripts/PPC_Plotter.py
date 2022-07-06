@@ -33,7 +33,8 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_upper,amber_upper):
     fig,ax = plt.subplots()
     bins=30
 	
-    ax.hist(ther_cdrhasa, bins, weights=ther_weights,color='blue',alpha=0.60,edgecolor='black',linewidth=1.0,label='Therapeutics')	
+    ax.hist(ther_cdrhasa, bins, weights=ther_weights,color='blue',alpha=0.60,edgecolor='black',linewidth=1.0,label='Therapeutics')
+    plt.xlim(-0.2,6)	
     ax.axvline(amber_upper,c='orange',linestyle='dashed')    #upper amber flag
     ax.axvline(red_upper,c='red',linestyle='dashed')   #upper red flag
     ax.axvline(2,c='black')   #A placeholder for the "currently tested antibody" line     NB: all above values will need correction

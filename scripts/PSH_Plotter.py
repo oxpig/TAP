@@ -45,6 +45,7 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_lower,amber_lower,amber
 #       plt.legend()
 #	plt.show()
         mpld3.save_json(fig,'PSH_SingleGraph.json')
+        mpld3.save_html(fig, 'PSH_SingleGraph.html')
 
 #####################################	
 

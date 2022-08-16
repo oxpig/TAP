@@ -39,7 +39,7 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_upper,amber_upper):
     ax.axvline(red_upper,c='red',linestyle='dashed')   #upper red flag
     ax.axvline(2,c='black')   #A placeholder for the "currently tested antibody" line     NB: all above values will need correction
     mpld3.save_json(fig,'PPC_SingleGraph.json')
-
+    mpld3.save_html(fig,'PPC_SingleGraph.html')
 #####################################	
 
 if __name__ == '__main__':

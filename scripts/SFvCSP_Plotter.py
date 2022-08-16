@@ -39,7 +39,7 @@ def plot_overlapping_hists(ther_cdrhasa,ther_weights,red_lower,amber_lower):
     ax.axvline(amber_lower,c='orange',linestyle='dashed')    #lower amber flag
     ax.axvline(0,c='black')   #A placeholder for the "currently tested antibody" line     NB: all above values will need correction
     mpld3.save_json(fig,'SFvCSP_SingleGraph.json')
-
+    mpld3.save_html(fig,'SFvCSP_SingleGraph.html')
 #####################################	
 
 if __name__ == '__main__':

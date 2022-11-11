@@ -269,6 +269,11 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
 
         residues = dict()
         
+        pairwise_PPC_contrib = {}
+        pairwise_PNC_contrib = {}
+        pairwise_PSH_contrib = {}
+        distances_dict = {}
+
         for chain in ['H','L']:
                 for elem in sorted(ab_structure[chain].residues):
                         
@@ -757,7 +762,27 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                                 coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d)
                                                                 adj_matrix_cdr[c1][c2] +=coulombic_score    #THIS IS THE CDR PATCH HYDROPHOBICITY SCORE!
                                                                 
+                                                                #if c1 and c2 == "positive":
+                                                                    #pairwise_PPC_contrib.update({str(res1.res_type)+str(r1[0])+str(r1[1][0])+str(r1[1][1])+"-"+str(res2.res_type)+str(r2[0])+str(r2[1][0])+str(r2[1][1]):coulombic_score})
+                                                                #if c1 and c2 == "negative":
+                                                                    #pairwise_PNC_contrib.update({str(res1.res_type)+str(r1[0])+str(r1[1][0])+str(r1[1][1])+"-"+str(res2.res_type)+str(r2[0])+str(r2[1][0])+str(r2[1][1]):coulombic_score})
+                                                                if c1 and c2 == "hydrophobic":
+                                                                    pairwise_PSH_contrib.update({str(res1.res_type)+str(r1[0])+str(r1[1][0])+str(r1[1][1])+"-"+str(res2.res_type)+str(r2[0])+str(r2[1][0])+str(r2[1][1]):[coulombic_score,d]})
+                                                                #if d < 1.25:
+                                                                    #distances_dict.update({str(res1.res_type)+str(r1[0])+str(r1[1][0])+str(r1[1][1])+"-"+str(res2.res_type)+str(r2[0])+str(r2[1][0])+str(r2[1][1]):d})    
 
+
+                #print("\nPPC: ",pairwise_PPC_contrib)
+                #print("\nLength of PPC contrib: ",len(pairwise_PPC_contrib))
+                #print("\nPNC: ",pairwise_PNC_contrib)
+                #print("\nLength of PNC contrib: ",len(pairwise_PNC_contrib))
+                print("\nPSH: ",pairwise_PSH_contrib)
+                print("\nLength of PSH contrib: ",len(pairwise_PSH_contrib))
+
+                
+                import json
+
+               
                 if number_light_fv_residues != 0 and verbose:
                         print("\nPATCH-WEIGHTED HYDROPHOBICITY")
                         print("The Total PATCH Surface-weighted Hydrophobicity of your Fv is: ",adj_matrix['hydrophobic']['hydrophobic'])
@@ -820,7 +845,12 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                         stats[annotation_index]['SFvCSP'] = float("{0:.2f}".format(new_hfv_charge*new_lfv_charge))
 
                         pickle.dump(stats,open(output_file,'wb'))    #Write the stats dictionary to a pickle file, non-binary format
-
+                        print(output_file)
+                        prefix = output_file.split('/')[-1][:-34]
+                        print(prefix)
+                        with open("/".join(output_file.split('/')[:-1])+"/"+prefix+"Hydrophobic_Contributions.json","w") as fo:
+                            json.dump(pairwise_PSH_contrib,fo)
+                        
                 os.system('rm -rf '+temp_dir)   #Finally, forcibly remove all temporary files + folders
 
         #WRITE THE ANNOTATED PDB FILE!

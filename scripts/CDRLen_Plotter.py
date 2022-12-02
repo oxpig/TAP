@@ -57,6 +57,8 @@ ax.axvline(amber_upper,c='orange',linestyle='dashed')    #upper amber flag
 ax.axvline(red_upper,c='red',linestyle='dashed')   #upper red flag
 ax.axvline(45,c='black')   #A placeholder for the "currently tested antibody" line     NB: all above values will need correction
 mpld3.save_json(fig,'CDR_Len_Distribution.json')
+mydict = mpld3.fig_to_dict(fig)
+print(mydict)
 mpld3.save_html(fig, 'CDR_Len_Distribution.html')
 ################################################################################################
 #Reset some parameters and save as python file

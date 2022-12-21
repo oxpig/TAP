@@ -52,7 +52,7 @@ or
 - [SAbDab](https://github.com/oxpig/SAbDab)
 - [PEARS](https://github.com/oxpig/PEARS)
 - [ABlooper](https://github.com/oxpig/ABlooper)
-- [ABodyBuilder](https://github.com/oxpig/ABodyBuilder)
+- [ABodyBuilder2](https://github.com/oxpig/ImmuneBuilder)
 
 # Usage
 

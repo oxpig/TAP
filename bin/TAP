@@ -152,39 +152,51 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
 
             fo.write("CDR lengths/sequences and amino acid compositions are stored in "+str(output)+"/Outputs/\n")
 
-            if verbose: print(linedivide + "Calling ABodyBuilder-ML to model your Fv\n\n")
+            #if verbose: print(linedivide + "Calling ABodyBuilder-ML to model your Fv\n\n") # ORIGINAL
+            if verbose: print(linedivide + "Calling ABodyBuilder2 (ImmuneBuilder model for antibodies) to model your Fv\n\n") # NEW
 
             # Patht to ABodyBuilder-ML: uses ABlooper CDR-modelling
             # ABBML_PATH = '/sabdab-sabpred/code/ABodyBuilder/bin/ABodyBuilder' # THIS WORKS FOR THE CONTAINER
 
             try:
-                if verbose:
-                    # Enable openmm CDR refinement and PEARS sidechains
-                    # NOTE: ABodyBuilder version is ABodyBuiler-ML (with ABlooper for CDR modelling)
-                    subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-v","--web","--target_name",abbrev_name])
+                os.mkdir(abbrev_name)
+
+                if verbose:                   
+                    subprocess.call(["ABodyBuilder2","--verbose","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
                 else:
-                    subprocess.call(["ABodyBuilder","--heavy",heavy_sequence,"--light",light_sequence,"--refine","1","--id_threshold","1.000","-q","--web","--target_name",abbrev_name])
-                fo.write("ABodyBuilder-ML was able to generate a model for this heavy/light chain pairing\n")
+                    subprocess.call(["ABodyBuilder2","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
+
+                fo.write("ABodyBuilder2 (ImmuneBuilder) was able to generate a model for this heavy/light chain pairing\n")
+
+                # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
+                import sys
+                sys.path.append("../scripts/")
+                from process_pdb import get_modelling_details
+                modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
+                fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
+
+
             except:
-                print("ABodyBuilder-ML failed to generate a model for your antibody")
-                fo.write("ABodyBuilder-ML was unable to generate a model for this heavy/light chain pairing\n")
+                print("ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")
+                fo.write("ABodyBuilder2 (ImmuneBuilder) was unable to generate a model for this heavy/light chain pairing\n")
+
                 return
 
-            #Change file name of the output files
             if os.path.exists(os.path.join("Raw_Model_Outputs", abbrev_name)):
                 shutil.rmtree(os.path.join("Raw_Model_Outputs", abbrev_name))
             subprocess.call(["mv",abbrev_name,"Raw_Model_Outputs/"+str(heavy_name[:-2])])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/"+abbrev_name+"_rank1_imgt_scheme.pdb","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model.pdb"])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/modelling_details.jsonp","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Model_Details.json"])
-            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/output/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder_Sequence_Liabilities.json"])
+            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/"+abbrev_name+".pdb","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder2_Model.pdb"])
+            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/modelling_details.jsonp","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder2_Model_Details.json"])
+            subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder2_Sequence_Liabilities.json"])
 
             if verbose: 
-                print(linedivide + "ABodyBuilder-ML successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")
+                print(linedivide + "ABodyBuilder2 (ImmuneBuilder) successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")
         
             if verbose:
                 print(linedivide + "Finally, calculating surface hydrophobicity and charge properties for your Fv at pH 7.4 (with salt-bridge correction)...\n\n")
 
-            hydrophob_and_charge_dict = hydrophob_and_charge_calc(h_scale, 7.4, os.path.join(Model_data_loc, abbrev_name+"_ABodyBuilder_Model.pdb"), os.path.join(output, "Outputs", abbrev_name+"_hydrophobicity_and_charge_dict.pkl"), "IG", "imgt", output, verbose=verbose)
+            hydrophob_and_charge_dict = hydrophob_and_charge_calc(h_scale, 7.4, os.path.join(Model_data_loc, abbrev_name+"_ABodyBuilder2_Model.pdb"), os.path.join(output, "Outputs", abbrev_name+"_hydrophobicity_and_charge_dict.pkl"), "IG", "imgt", output, verbose=verbose)
+
             fo.write("TAP was able to calculate PSH, PPC, PNC, and SFvCSP scores for your model structure.\n")
         
             PSH = hydrophob_and_charge_dict[h_scale]['Patch_Hydrophob_CDR']

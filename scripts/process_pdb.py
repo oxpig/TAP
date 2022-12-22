@@ -238,7 +238,7 @@ def run_dssp(structurefile, type=''):
             _ = DSSP( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
-            return {"B":[], "A":[]}, None, "DSSP is not in the path"
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
 
     else:
         dssp_properties = {"H":[], "L":[]}
@@ -251,7 +251,7 @@ def run_dssp(structurefile, type=''):
             _ = DSSP( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
-            return {"H":[], "L":[]}, None, "DSSP is not in the path"
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
 
     # These are not required as Biopython kindly implements it for us :)
     # Standard solvent accessibilities for residues taken from the reference:

@@ -104,6 +104,33 @@ def assign_flag(metric, value):
             return "green"
             
 ####################################################################################################
+# Stuff to remove hydrogens from ABodyBuilder2 output models 
+# NOTE [23 Jan 2023, Broncio]: ImmuneBuilder add hydrogens by default for openmm relaxation
+import re
+from Bio.PDB import PDBParser, PDBIO, Select
+
+_hydrogen = re.compile("[123 ]*H.*")
+
+class RemoveHydrogen(Select):
+    def accept_atom(self, atom):
+        """Verify if atoms are not Hydrogen."""
+        # atoms - get rid of hydrogens
+        name = atom.get_id()
+        return 0 if _hydrogen.match(name) else 1
+
+def pdb_remove_hydrogens(input_pdb):
+    try:
+        pdb = PDBParser().get_structure("antibody", input_pdb)
+        io = PDBIO()
+        io.set_structure(pdb)
+
+        output_model = f'{input_pdb[:-4]}.pdb'
+        io.save(output_model, RemoveHydrogen())
+
+    except Exception as e:
+        print(e)
+
+####################################################################################################
 
 # Main function that runs TAP on a sequence
 def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output, web, verbose=False):
@@ -167,6 +194,14 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
                     subprocess.call(["ABodyBuilder2","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
 
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was able to generate a model for this heavy/light chain pairing\n")
+                
+                try:
+                    input_pdb = os.path.join(abbrev_name, abbrev_name)+".pdb"
+                    pdb_remove_hydrogens(input_pdb)
+                    print("Removed all Hydrogens from ABodyBuilder2 model")
+                    
+                except Exception as e:
+                    print(e)
 
             except:
                 print("ERROR: ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")

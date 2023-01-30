@@ -1,4 +1,4 @@
-#!/usr/bin/python3.8
+#!/usr/bin/env python
 
 ####################################################################################################
 ####                          The Therapeutic Antibody Profiler (TAP)                           ####
@@ -168,19 +168,22 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
 
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was able to generate a model for this heavy/light chain pairing\n")
 
-                # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
-                import sys
-                sys.path.append("../scripts/")
-                from process_pdb import get_modelling_details
-                modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
-                fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
-
-
             except:
-                print("ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")
+                print("ERROR: ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was unable to generate a model for this heavy/light chain pairing\n")
 
                 return
+
+            try:
+                # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
+                import sys
+                sys.path.append("/home/vagrant/sabdab-sabpred/code/TAP/scripts/")
+                from process_pdb import get_modelling_details
+                modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
+                fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
+                
+            except Exception as e:
+                print("ERROR: Failed to process output PDB. "+e)
 
             if os.path.exists(os.path.join("Raw_Model_Outputs", abbrev_name)):
                 shutil.rmtree(os.path.join("Raw_Model_Outputs", abbrev_name))

@@ -238,7 +238,7 @@ def run_dssp(structurefile, type=''):
             _ = DSSP( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
-            return {"B":[], "A":[]}, None, "DSSP is not in the path"
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
 
     else:
         dssp_properties = {"H":[], "L":[]}
@@ -251,7 +251,7 @@ def run_dssp(structurefile, type=''):
             _ = DSSP( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
-            return {"H":[], "L":[]}, None, "DSSP is not in the path"
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
 
     # These are not required as Biopython kindly implements it for us :)
     # Standard solvent accessibilities for residues taken from the reference:
@@ -330,7 +330,7 @@ def get_modelling_details(input_pdb, type="", scheme="imgt", save=False):
         light_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['L']]
         pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='all')
         pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='antibody')
-        pdb_dssp_output = run_dssp(input_pdb)[0]
+        pdb_dssp_output = run_dssp(input_pdb)
 
         modelling_details.update({'heavy_numbering': heavy_numbering, 
                                   'light_numbering': light_numbering,
@@ -341,7 +341,7 @@ def get_modelling_details(input_pdb, type="", scheme="imgt", save=False):
         heavy_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['H']]
         pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='all')
         pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='nanobody')
-        pdb_dssp_output = run_dssp(input_pdb)[0]
+        pdb_dssp_output = run_dssp(input_pdb)
 
         modelling_details.update({'heavy_numbering': heavy_numbering})
 
@@ -350,7 +350,7 @@ def get_modelling_details(input_pdb, type="", scheme="imgt", save=False):
         alpha_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['A']]
         pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='imgt')
         pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='tcr')
-        pdb_dssp_output = run_dssp(input_pdb, type='tcr')[0]
+        pdb_dssp_output = run_dssp(input_pdb, type='tcr')
 
         modelling_details.update({'beta_numbering': beta_numbering, 
                                   'alpha_numbering': alpha_numbering})

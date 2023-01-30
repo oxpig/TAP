@@ -56,9 +56,9 @@ def assign_flag(metric, value):
     
     # Total CDR Length (L)
     if metric == "L":
-        if   value <  38 or  value >  63:
+        if   value <  39 or  value >  63:
             return "red"
-        elif value >= 38 and value <= 43:
+        elif value >= 39 and value <= 42:
             return "amber"
         elif value >= 55 and value <= 63:
             return "amber"
@@ -67,29 +67,29 @@ def assign_flag(metric, value):
             
     # Patches of surface hydrophobicity (PSH)
     elif metric == "PSH":
-        if   value <  62.35 or  value >  221.28:
+        if   value <  95.72 or  value >  207.09:
             return "red"
-        elif value >= 62.35 and value <= 112.07:
+        elif value >= 95.72 and value <= 110.71:
             return "amber"
-        elif value >= 175.38 and value <= 221.28:
+        elif value >= 168.82 and value <= 207.09:
             return "amber"
         else:
             return "green"
 
     # Patches of positive charge (PPC)
     elif metric == "PPC":
-        if   value > 4.15:
+        if   value > 4.27:
             return "red"
-        elif value >= 1.36 and value <= 4.15:
+        elif value >= 1.34 and value <= 4.27:
             return "amber"
         else:
             return "green"
             
     # Patches of negative charge (PNC)
     elif metric == "PNC":
-        if   value > 4.98:
+        if   value > 4.43:
             return "red"
-        elif value >= 2.28 and value <= 4.98:
+        elif value >= 1.95 and value <= 4.43:
             return "amber"
         else:
             return "green"
@@ -98,11 +98,38 @@ def assign_flag(metric, value):
     elif metric == "SFvCSP":
         if   value < -30.60:
             return "red"
-        elif value >= -30.60 and value <= -4.53:
+        elif value >= -30.60 and value <= -6.0:
             return "amber"
         else:
             return "green"
             
+####################################################################################################
+# Stuff to remove hydrogens from ABodyBuilder2 output models 
+# NOTE [23 Jan 2023, Broncio]: ImmuneBuilder add hydrogens by default for openmm relaxation
+import re
+from Bio.PDB import PDBParser, PDBIO, Select
+
+_hydrogen = re.compile("[123 ]*H.*")
+
+class RemoveHydrogen(Select):
+    def accept_atom(self, atom):
+        """Verify if atoms are not Hydrogen."""
+        # atoms - get rid of hydrogens
+        name = atom.get_id()
+        return 0 if _hydrogen.match(name) else 1
+
+def pdb_remove_hydrogens(input_pdb):
+    try:
+        pdb = PDBParser().get_structure("antibody", input_pdb)
+        io = PDBIO()
+        io.set_structure(pdb)
+
+        output_model = f'{input_pdb[:-4]}.pdb'
+        io.save(output_model, RemoveHydrogen())
+
+    except Exception as e:
+        print(e)
+
 ####################################################################################################
 
 # Main function that runs TAP on a sequence
@@ -167,6 +194,14 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
                     subprocess.call(["ABodyBuilder2","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
 
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was able to generate a model for this heavy/light chain pairing\n")
+                
+                try:
+                    input_pdb = os.path.join(abbrev_name, abbrev_name)+".pdb"
+                    pdb_remove_hydrogens(input_pdb)
+                    print("Removed all Hydrogens from ABodyBuilder2 model")
+                    
+                except Exception as e:
+                    print(e)
 
             except:
                 print("ERROR: ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")
@@ -177,11 +212,11 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             try:
                 # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
                 import sys
-                sys.path.append("/home/vagrant/sabdab-sabpred/code/TAP/scripts/")
+                sys.path.append("../scripts/")
                 from process_pdb import get_modelling_details
                 modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
                 fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
-                
+               
             except Exception as e:
                 print("ERROR: Failed to process output PDB. "+e)
 

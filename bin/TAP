@@ -212,7 +212,7 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             try:
                 # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
                 import sys
-                sys.path.append("/home/vagrant/sabdab-sabpred/code/TAP/scripts/")
+                sys.path.append("../scripts/")
                 from process_pdb import get_modelling_details
                 modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
                 fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")

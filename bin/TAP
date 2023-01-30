@@ -56,9 +56,9 @@ def assign_flag(metric, value):
     
     # Total CDR Length (L)
     if metric == "L":
-        if   value <  39 or  value >  63:
+        if   value <  37 or  value >  63:
             return "red"
-        elif value >= 39 and value <= 42:
+        elif value >= 37 and value <= 42:
             return "amber"
         elif value >= 55 and value <= 63:
             return "amber"

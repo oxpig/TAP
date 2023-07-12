@@ -169,7 +169,7 @@ def runPSA(pdb_file,where_to,verbose=True):
         #If we are on a mac, run the mac version.
         if (sys.platform=='darwin'):
                 extension = "_mac"
-        os.system("psa"+extension+" -t "+pdb_file+" > "+where_to)      #the bash code to run PSA
+        os.system("psa"+extension+" -p 1.4 -t "+pdb_file+" > "+where_to)      #the bash code to run PSA, specify probe radius 1.4 for correct absolute SASAs
 
 #############################################################################################
 #CREATES a TEMPORARY FOLDER in the USER DIRECTORY. Returns as a variable#

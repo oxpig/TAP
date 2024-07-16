@@ -20,6 +20,11 @@ from theraprof.Canonical_Form_Profiler.Canonical_Form_Assigner_Abridged import m
 from theraprof.Amino_Acid_Profiler.Heavy_Amino_Acid_Observed_Space import main as aa_observed_dict_h
 from theraprof.Amino_Acid_Profiler.Light_Amino_Acid_Observed_Space import main as aa_observed_dict_l
 from theraprof.Hydrophobicity_and_Charge_Profiler.Hydrophobicity_and_Charge_Assigner import CreateAnnotation as hydrophob_and_charge_calc
+from theraprof.Plotters.PSH_D3_Template import psh_graph
+from theraprof.Plotters.CDRLen_D3_Template import cdr_graph
+from theraprof.Plotters.PPC_D3_Template import ppc_graph
+from theraprof.Plotters.PNC_D3_Template import pnc_graph
+from theraprof.Plotters.SFvCSP_D3_Template import SFvCSP_graph
 from ABDB.AbPDB import AntibodyParser
 from Bio import SeqIO
 import pickle as pickle
@@ -29,11 +34,6 @@ import os,glob
 
 ####################################################################################################
 
-#try:
-#    rows, columns = os.popen('stty size', 'r').read().split()
-#    columns = int(columns)
-#except:
-#    columns = 100
 columns = 100
 linedivide = "\n\n" + ("-"*columns) + "\n\n"
 
@@ -179,19 +179,26 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
 
             fo.write("CDR lengths/sequences and amino acid compositions are stored in "+str(output)+"/Outputs/\n")
 
-            #if verbose: print(linedivide + "Calling ABodyBuilder-ML to model your Fv\n\n") # ORIGINAL
-            if verbose: print(linedivide + "Calling ABodyBuilder2 (ImmuneBuilder model for antibodies) to model your Fv\n\n") # NEW
-
-            # Patht to ABodyBuilder-ML: uses ABlooper CDR-modelling
-            # ABBML_PATH = '/sabdab-sabpred/code/ABodyBuilder/bin/ABodyBuilder' # THIS WORKS FOR THE CONTAINER
+            if verbose: 
+                print(linedivide + "Calling ABodyBuilder2 (ImmuneBuilder model for antibodies) to model your Fv\n\n")
 
             try:
                 os.mkdir(abbrev_name)
+                
+                cmd = ["ABodyBuilder2",
+                       "--heavy_sequence", heavy_sequence,
+                       "--light_sequence", light_sequence,
+                       "--output", os.path.join(abbrev_name, abbrev_name + ".pdb"),
+                       "--n_threads", "1"]
+                if verbose:
+                    cmd.append("--verbose")
+                    
+                subprocess.run(cmd, check=True)
 
-                if verbose:                   
-                    subprocess.call(["ABodyBuilder2","--verbose","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
-                else:
-                    subprocess.call(["ABodyBuilder2","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
+                #if verbose:                   
+                #    subprocess.call(["ABodyBuilder2","--verbose","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
+                #else:
+                #    subprocess.call(["ABodyBuilder2","--heavy_sequence",heavy_sequence,"--light_sequence",light_sequence,"--output",os.path.join(abbrev_name, abbrev_name)+".pdb"])
 
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was able to generate a model for this heavy/light chain pairing\n")
                 
@@ -203,22 +210,22 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
                 except Exception as e:
                     print(e)
 
-            except:
+            except Exception as e:
                 print("ERROR: ABodyBuilder2 (ImmuneBuilder) failed to generate a model for your antibody")
                 fo.write("ABodyBuilder2 (ImmuneBuilder) was unable to generate a model for this heavy/light chain pairing\n")
-
+                print(e)
                 return
 
             try:
                 # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
-                import sys
-                sys.path.append("../scripts/")
-                from process_pdb import get_modelling_details
+                #import sys
+                #sys.path.append("../scripts/")
+                from theraprof.process_pdb import get_modelling_details
                 modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
                 fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
                
             except Exception as e:
-                print("ERROR: Failed to process output PDB. "+e)
+                print("ERROR: Failed to process output PDB. " + str(e))
 
             if os.path.exists(os.path.join("Raw_Model_Outputs", abbrev_name)):
                 shutil.rmtree(os.path.join("Raw_Model_Outputs", abbrev_name))

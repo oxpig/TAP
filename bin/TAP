@@ -16,7 +16,6 @@
 # REQUIRED MODULES
 
 from theraprof.CDR_Profiler.CDR_Assigner import main as region_and_aa_dicts
-from theraprof.Canonical_Form_Profiler.Canonical_Form_Assigner_Abridged import main as canonical_form_dict
 from theraprof.Amino_Acid_Profiler.Heavy_Amino_Acid_Observed_Space import main as aa_observed_dict_h
 from theraprof.Amino_Acid_Profiler.Light_Amino_Acid_Observed_Space import main as aa_observed_dict_l
 from theraprof.Hydrophobicity_and_Charge_Profiler.Hydrophobicity_and_Charge_Assigner import CreateAnnotation as hydrophob_and_charge_calc
@@ -145,7 +144,7 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
         logfile = os.path.join(output, abbrev_name+"_TAP.log")
         with open(logfile,"w") as fo:
         
-            fo.write("The TAP job initialised successfully for "+abbrev_name+".\nIt will calculate CDR lengths, Hydrophobicity and Charge properties, Amino Acid Usage, and Canonical Form Usage.\n\n--------------------------------------------------------------\n\n")
+            fo.write("The TAP job initialised successfully for "+abbrev_name+".\nIt will calculate CDR lengths, Hydrophobicity and Charge properties, and Amino Acid Usage.\n\n--------------------------------------------------------------\n\n")
 
             if verbose: print("\nAnalysing CDRs and amino acid compositions...\n\n")
     
@@ -234,9 +233,6 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/modelling_details.jsonp","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder2_Model_Details.json"])
             subprocess.call(["cp","Raw_Model_Outputs/"+str(heavy_name[:-2])+"/sequence_liabilities.csv","Final_Models/"+str(heavy_name[:-2])+"_ABodyBuilder2_Sequence_Liabilities.json"])
 
-            if verbose: 
-                print(linedivide + "ABodyBuilder2 (ImmuneBuilder) successfully modelled your Fv. Now assigning canonical forms to the loops...\n\n")
-        
             if verbose:
                 print(linedivide + "Finally, calculating surface hydrophobicity and charge properties for your Fv at pH 7.4 (with salt-bridge correction)...\n\n")
 

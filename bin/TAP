@@ -67,38 +67,38 @@ def assign_flag(metric, value):
             
     # Patches of surface hydrophobicity (PSH)
     elif metric == "PSH":
-        if   value <  95.82 or  value >  204.59:
+        if   value <  95.68 or  value >  211.99:
             return "red"
-        elif value >= 95.82 and value <= 110.88:
+        elif value >= 95.68 and value <= 110.58:
             return "amber"
-        elif value >= 168.61 and value <= 204.59:
+        elif value >= 168.23 and value <= 211.99:
             return "amber"
         else:
             return "green"
 
     # Patches of positive charge (PPC)
     elif metric == "PPC":
-        if   value > 4.20:
+        if   value > 2.81:
             return "red"
-        elif value >= 1.34 and value <= 4.20:
+        elif value >= 1.13 and value <= 2.81:
             return "amber"
         else:
             return "green"
             
     # Patches of negative charge (PNC)
     elif metric == "PNC":
-        if   value > 4.43:
+        if   value > 3.853:
             return "red"
-        elif value >= 2.02 and value <= 4.43:
+        elif value >= 1.538 and value <= 3.853:
             return "amber"
         else:
             return "green"
             
     # Structural Fv Charge Symmetry Parameter (SFvCSP)
     elif metric == "SFvCSP":
-        if   value < -35.70:
+        if   value < -20.0:
             return "red"
-        elif value >= -35.70 and value <= -6.4:
+        elif value >= -5.8 and value <= -20.0:
             return "amber"
         else:
             return "green"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-from distutils.core import setup
+from setuptools import setup
 
 setup(name = "theraprof",
       version = "1.0",
@@ -30,6 +30,17 @@ setup(name = "theraprof",
           "theraprof.Canonical_Form_Profiler": [ "dat/*" ],
           "theraprof.Hydrophobicity_and_Charge_Profiler": [ "dat/*" ],
       },
+      install_requires = [
+          "numpy",
+          "scipy",
+          "pandas",
+          "biopython",
+          "anarci",
+          "ImmuneBuilder",
+          # ABDB lives in the private oxpig/SAbDab repository.  This direct
+          # reference is due to be replaced by the SAbDab API.
+          "ABDB @ git+https://github.com/oxpig/SAbDab",
+      ],
       scripts = ["bin/TAP"], #, "bin/psa", "bin/psa_mac"],
       data_files = [ ('bin', ['bin/psa', 'bin/psa_mac']) ]
 )

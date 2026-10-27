@@ -3,17 +3,13 @@ import json
 import anarci
 import numpy as np
 from Bio.PDB import PDBParser
+from Bio.SeqUtils import seq1
 from Bio import PDB
 from ABDB.AbPDB.AntibodyParser import AntibodyParser
 from ABDB.AbPDB.Select import select_all
 from ABDB.AB_Utils.sequence_liabilities import get_liabilities
 from ABDB.AB_Utils.region_definitions import annotate_regions
 from ImmuneBuilder.sequence_checks import number_sequences
-# dict to convert three letter code to one letter code
-d3to1 = {'CYS': 'C', 'ASP': 'D', 'SER': 'S', 'GLN': 'Q', 'LYS': 'K',
-'ILE': 'I', 'PRO': 'P', 'THR': 'T', 'PHE': 'F', 'ASN': 'N', 
-'GLY': 'G', 'HIS': 'H', 'LEU': 'L', 'ARG': 'R', 'TRP': 'W', 
-'ALA': 'A', 'VAL':'V', 'GLU': 'E', 'TYR': 'Y', 'MET': 'M'}
 
 available_schemes = ["imgt", "chothia", "kabat", "martin"]
 
@@ -53,7 +49,7 @@ def get_sequences_from_pdb(input_pdb):
     model_sequences = []
     for model in structure:
         for chain in model:
-            sequence = [d3to1[residue.resname] for residue in chain]
+            sequence = [seq1(residue.resname) for residue in chain]
             model_sequences.append((chain.id, ''.join(sequence)))
 
     return model_sequences
@@ -106,7 +102,7 @@ def get_liabilities_from_pdb(input_pdb, scheme="imgt", save=False, restrict_spec
         model_sequences = []
         for model in structure:
             for chain in model:
-                sequence = [d3to1[residue.resname] for residue in chain]
+                sequence = [seq1(residue.resname) for residue in chain]
                 model_sequences.append((chain.id, ''.join(sequence)))
 
         # Extract liabilities for extracted sequences
@@ -135,7 +131,7 @@ def get_bfactors_from_pdb(input_pdb):
         for chain in model:
             bfactors[chain.id] = []
             for residue in chain:
-                resnum, resname, bfactor = (residue.get_id(), d3to1[residue.get_resname()], list(residue)[0].get_bfactor())
+                resnum, resname, bfactor = (residue.get_id(), seq1(residue.get_resname()), list(residue)[0].get_bfactor())
                 bfactors[chain.id].append((resnum, resname, bfactor))
 
     return bfactors
@@ -226,7 +222,6 @@ def run_dssp(structurefile, type=''):
 
     from Bio.PDB.DSSP import DSSP
     from Bio.PDB.PDBParser import PDBParser
-    from Bio.PDB.Polypeptide import three_to_one
 
     if type == 'tcr':
         dssp_properties = {"B":[], "A":[]}
@@ -275,7 +270,7 @@ def run_dssp(structurefile, type=''):
                 if r.id[0] !="W":
                     dssp_properties[chain.id].append( [ r.id[1:], r.resname, r.xtra ] )
                     try:
-                        print(",".join( [ chain.id, str(r.id[1]), r.id[2], three_to_one(r.get_resname()), "%.2f"%r.xtra['EXP_DSSP_ASA'], "%.2f"%r.xtra['EXP_DSSP_RASA'],
+                        print(",".join( [ chain.id, str(r.id[1]), r.id[2], seq1(r.get_resname()), "%.2f"%r.xtra['EXP_DSSP_ASA'], "%.2f"%r.xtra['EXP_DSSP_RASA'],
                                 r.xtra['SS_DSSP'],"%.2f"%r.xtra['PHI_DSSP'],"%.2f"%r.xtra['PSI_DSSP'] ]), file=fout)
                     except KeyError:
                         print(",".join([chain.id, str(r.id[1]),r.id[2],"-","-","-","-","-","-"]), file=fout)

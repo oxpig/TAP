@@ -24,7 +24,7 @@ from theraprof.Plotters.PSH_D3_Template import psh_graph
 from theraprof.Plotters.CDRLen_D3_Template import cdr_graph
 from theraprof.Plotters.PPC_D3_Template import ppc_graph
 from theraprof.Plotters.PNC_D3_Template import pnc_graph
-from theraprof.Plotters.SFvCSP_D3_Template import SFvCSP_graph
+from theraprof.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
 from ABDB.AbPDB import AntibodyParser
 from Bio import SeqIO
 import pickle as pickle
@@ -280,7 +280,7 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
                 from theraprof.Plotters.CDRLen_D3_Template import cdr_graph
                 from theraprof.Plotters.PPC_D3_Template import ppc_graph
                 from theraprof.Plotters.PNC_D3_Template import pnc_graph
-                from theraprof.Plotters.SFvCSP_D3_Template import SFvCSP_graph
+                from theraprof.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
             
                 flag2hex = { "red": "#FF0000", "amber": "#FFA500", "green": "#5CBE67" }
             

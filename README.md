@@ -71,5 +71,3 @@ Input sequences must be in the format `[heavy chain]/[light chain]`.
 `TAP -m folder_with_pdb`
 
 For more options and information, run `TAP --help`.
-
-

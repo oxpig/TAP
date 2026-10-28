@@ -15,6 +15,7 @@ channels:
 dependencies:
   - python=3.13
   - anarci=2024.05.21
+  - anarcii=2.0.8
   - biopython=1.88
   - dssp=4.6.1
   - gemmi=0.7.5
@@ -30,6 +31,6 @@ dependencies:
   - pytest=9.1.1
   - ruff=0.16.9
   - pip:
-      # Not yet on conda-forge.  Its dependencies, gemmi and numpy, come from
-      # Conda above.
+      # Not yet on conda-forge.  Its dependencies, including ANARCII for its
+      # `numbering` extra, come from Conda above.
       - antibody-utils==0.1.1

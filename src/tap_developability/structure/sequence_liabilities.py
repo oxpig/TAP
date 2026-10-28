@@ -5,8 +5,7 @@ of ABDB's `get_liabilities`, which this reproduces.
 """
 
 from antibody_utils.liabilities import find_liabilities
-
-from tap_developability.numbering import number_sequence
+from antibody_utils.numbering import number_sequence
 
 # The liabilities, in the order of ABDB's `liabilities.csv`.  The viewer colours
 # each liability by its index in this list.
@@ -44,10 +43,7 @@ def get_liabilities(heavy_sequence, light_sequence, save=False, outfile="sequenc
         liability's index in `LIABILITY_NAMES`; and the number of liabilities
         searched for.
     """
-    numbered = {
-        "H": number_sequence("H", heavy_sequence),
-        "L": number_sequence("L", light_sequence),
-    }
+    numbered = {"H": number_sequence(heavy_sequence), "L": number_sequence(light_sequence)}
     liabilities = find_liabilities(numbered["H"], numbered["L"])
 
     found = []

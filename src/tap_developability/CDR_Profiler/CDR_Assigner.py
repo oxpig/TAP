@@ -1,13 +1,13 @@
 """
 The CDR Assigner code within the Therapeutic Antibody Profiler (TAP).
-1. Numbers the input sequence using ANARCI (IMGT)
+1. Numbers the input sequence using ANARCII (IMGT)
 2. Picks out the IMGT and North CDR Strings and records amino acid by Position.
 3. Returns two dictionaries, one containing the CDR strings, with lengths (tuple), and the other with numbered amino acid data.
 """
 
 import pickle as pickle
 from antibody_utils.regions import get_region    #Required to assign CDR or Not in a given definition
-from tap_developability.numbering import number_sequence   #Required to number the chains
+from antibody_utils.numbering import number_sequence   #Required to number the chains, with ANARCII
 
 #############################################################
 #Called on each single sequence after ANARCI has numbered it#
@@ -56,7 +56,7 @@ def find_all_regions(output_name,numbered,Chain):
 ###################################################################
 #Called by TAP on each chain#
 
-def main(output_name, sequence, chain, output_dest, species = "human", ncpu = 1, verbose=True):
+def main(output_name, sequence, chain, output_dest, verbose=True):
         aa_dict = {}    #Used to store amino acid by position data
         region_dict = {}	#Used to store strings and lengths of IMGT/North CDRs
         region_dict['imgt'] = {}
@@ -70,7 +70,7 @@ def main(output_name, sequence, chain, output_dest, species = "human", ncpu = 1,
             list_of_regions = ["cdrl1","cdrl2","cdrl3","fwl1","fwl2","fwl3","fwl4"]
         
 	#################################
-        numbered = number_sequence(output_name,sequence, ncpu) #Submit to ANARCI; raises NumberingError if it fails
+        numbered = number_sequence(sequence) #Submit to ANARCII; raises NumberingError if it fails
 
 	# use get_region() to determine CDR or Framework strings
         primary_seqs, amino_dict, length_dict = find_all_regions(output_name,numbered,chain)

@@ -14,11 +14,12 @@ authors = [
   { name = "Matthew I. J. Raybould", email = "opig@stats.ox.ac.uk" },
   { name = "Charlotte M. Deane", email = "opig@stats.ox.ac.uk" },
 ]
-# ANARCI is also a runtime dependency, but it is deliberately absent here.  The
-# `anarci` package on PyPI is not an official release, so ANARCI must come from
-# Bioconda: install TAP with Conda (see README.md), or use `environment.yml`.
+# ANARCI is also a runtime dependency, of ImmuneBuilder, but it is deliberately
+# absent here.  The `anarci` package on PyPI is not an official release, so
+# ANARCI must come from Bioconda: install TAP with Conda (see README.md), or use
+# `environment.yml`.
 dependencies = [
-  "antibody-utils>=0.1.1",
+  "antibody-utils[numbering]>=0.1.1",
   "biopython>=1.83",
   "ImmuneBuilder>=1.2",
   "numpy",

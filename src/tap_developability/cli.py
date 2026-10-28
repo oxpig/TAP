@@ -99,7 +99,7 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                 print(linedivide + "Calling ABodyBuilder2 (ImmuneBuilder model for antibodies) to model your Fv\n\n")
 
             try:
-                os.mkdir(abbrev_name)
+                os.makedirs(abbrev_name, exist_ok=True)
                 
                 cmd = ["ABodyBuilder2",
                        "--heavy_sequence", heavy_sequence,
@@ -451,7 +451,7 @@ def main():
     # Print results summary
     if args.sequence or args.file:
         for seqid in sequences:
-            if seqid in results_dict and results_dict[seqid] != {}:
+            if results_dict.get(seqid):
                 print("Summary Statistics for %s:\n" %(seqid))
                 print("    IMGT H3 Length: %d" %(results_dict[seqid]['H3 Length']))
                 print("    Total IMGT CDR Length: %d (%s flag)" %(results_dict[seqid]['Total CDR Length'], results_dict[seqid]['Flags']['L'].upper()))

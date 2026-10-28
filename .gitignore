@@ -11,5 +11,5 @@ dist/
 # TAP run outputs
 TAP_output/
 TAP_example_output/
-data/
+/data/
 nohup.out

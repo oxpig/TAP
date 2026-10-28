@@ -250,8 +250,8 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                 flag2hex = { "red": "#FF0000", "amber": "#FFA500", "green": "#5CBE67" }
             
                 #PSH GRAPH
-                psh_graph['data']['data01'][0][5] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Hydrophob_CDR']
-                psh_graph['data']['data01'][1][5] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Hydrophob_CDR']
+                psh_graph['data']['data01'][0][5] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Hydrophob_CDR']
+                psh_graph['data']['data01'][1][5] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Hydrophob_CDR']
                 psh_graph['axes'][0]['lines'][4]['color'] = flag2hex[fv_tap_dictionary['Flags']['PSH']]       
 
                 with open(os.path.join(output, "PSH_D3_Template.json"),"w") as fo4:
@@ -266,16 +266,16 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                     json.dump(cdr_graph,fo4)
 
                 #PPC GRAPH
-                ppc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Pos_Charge_CDR']
-                ppc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Pos_Charge_CDR']
+                ppc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Pos_Charge_CDR']
+                ppc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Pos_Charge_CDR']
                 ppc_graph['axes'][0]['lines'][2]['color'] = flag2hex[fv_tap_dictionary['Flags']['PPC']]
 
                 with open(os.path.join(output, "PPC_D3_Template.json"),"w") as fo4:
                     json.dump(ppc_graph,fo4)
 
                 #PNC GRAPH
-                pnc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Neg_Charge_CDR']
-                pnc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][0]['Patch_Neg_Charge_CDR']
+                pnc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Neg_Charge_CDR']
+                pnc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Neg_Charge_CDR']
                 pnc_graph['axes'][0]['lines'][2]['color'] = flag2hex[fv_tap_dictionary['Flags']['PNC']]
 
                 with open(os.path.join(output, "PNC_D3_Template.json"),"w") as fo4:
@@ -320,10 +320,10 @@ def tap_protocol_model_mode(model_path,h_scale,output,web,verbose):  #user suppl
         fv_tap_dictionary = {}
         fv_tap_dictionary['name'] = model_name
         fv_tap_dictionary['Tot_CDR_Len'] = tot
-        fv_tap_dictionary['PSH'] = hydrophob_and_charge_dict[0]['Patch_Hydrophob_CDR']
-        fv_tap_dictionary['PPC'] = hydrophob_and_charge_dict[0]['Patch_Pos_Charge_CDR']
-        fv_tap_dictionary['PNC'] = hydrophob_and_charge_dict[0]['Patch_Neg_Charge_CDR']
-        fv_tap_dictionary['SFvCSP'] = hydrophob_and_charge_dict[0]['SFvCSP']
+        fv_tap_dictionary['PSH'] = hydrophob_and_charge_dict[h_scale]['Patch_Hydrophob_CDR']
+        fv_tap_dictionary['PPC'] = hydrophob_and_charge_dict[h_scale]['Patch_Pos_Charge_CDR']
+        fv_tap_dictionary['PNC'] = hydrophob_and_charge_dict[h_scale]['Patch_Neg_Charge_CDR']
+        fv_tap_dictionary['SFvCSP'] = hydrophob_and_charge_dict[h_scale]['SFvCSP']
 
         return fv_tap_dictionary
     except:

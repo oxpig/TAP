@@ -148,8 +148,20 @@ def run_dssp(structurefile, type=''):
     @return: A dictionary containing H and L as keys and a list of residue identifiers and dictionaries containing the properties of each residue.
     """
 
+    import warnings
+
     from Bio.PDB.DSSP import DSSP
     from Bio.PDB.PDBParser import PDBParser
+
+    def dssp(model, structurefile):
+        # DSSP 4 tries to read its input as mmCIF before falling back to PDB,
+        # and reports the failed attempt on stderr, which Biopython raises as a
+        # warning.
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore", message=".*does not seem to be an mmCIF file"
+            )
+            return DSSP(model, structurefile)
 
     if type == 'tcr':
         dssp_properties = {"B":[], "A":[]}
@@ -158,7 +170,7 @@ def run_dssp(structurefile, type=''):
 
         # Run DSSP on the model to annotate residues
         try:
-            _ = DSSP( s[0], structurefile) 
+            _ = dssp( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
             return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
@@ -171,7 +183,7 @@ def run_dssp(structurefile, type=''):
 
         # Run DSSP on the model to annotate residues
         try:
-            _ = DSSP( s[0], structurefile) 
+            _ = dssp( s[0], structurefile) 
         except OSError: 
             # dssp is not installed so cannot be run.
             return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}

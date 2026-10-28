@@ -40,11 +40,11 @@ Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030
 
 # Installation
 
-`python setup.py install --user`
-
-or
-
-`python setup.py install --home='$HOME_DIR'`
+```bash
+conda env create -f environment.yml
+conda activate tap
+pip install --no-deps .
+```
 
 **Requirements**
 

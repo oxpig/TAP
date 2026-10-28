@@ -5,36 +5,41 @@ from os.path import isfile, join
 from .Common.PDBUtils import PDBchain
 import pickle
 import numpy as np
-
-local_path = os.path.dirname(os.path.realpath(__file__))
+from importlib.resources import files
 
 ##################################################################################
 #FUNCTION to REMOVE INSERTION CODES from NUMBERING
 #
 def stripInsertionCode(res):
-    icode = "ZXCVBNMLKJHGFDSAWQERTYUIOP" #eg. 100A -> 100, 100B -> 100...
-    if res[len(res)-1] in icode:         #if last letter is non-numical
-        res = res[0:(len(res)-1)]    #strip it
-    return res
+        insertion = ""
+        icode = ['Z','X','C','V','B','N','M','L','K','J','H','G','F','D','S','A','W','Q','E','R','T','Y','U','I','O','P'] #eg. 100A -> 100, 100B -> 100...
+        for q in icode:
+            if res.endswith(q):        #if last letter is non-numical
+                #print res
+                res,insertion = res[0:(len(res)-1)],q    #strip it
+                #print res,insertion
+        return res,insertion
 
 ##################################################################################
 #FUNCTION to CHECK if a RESIDUE is a CDR RESIDUE (+/- 2) in Chothia/IMGT
 
 def is_CDR(res,deff):
-    _res = stripInsertionCode(res)
-    for CDR in definitions[deff]:
-        if _res in definitions[deff][CDR]:
-            return CDR
-    return False
+      
+        _res,ins = stripInsertionCode(res)
+        for CDR in definitions[deff]:
+                if _res in definitions[deff][CDR]:
+                        return CDR
+        return False
 
 ##################################################################################
 #FUNCTION to CHECK if a RESIDUE is a SPECIFIC CDR RESIDUE (+/-2) in Chothia/IMGT
 
 def is_partic_CDR(res,deff,cdr_id):
-    _res = stripInsertionCode(res)
-    if _res in definitions[deff][str(cdr_id)]:
-        return cdr_id
-    return False
+        
+        _res,ins = stripInsertionCode(res)
+        if _res in definitions[deff][str(cdr_id)]:
+                return cdr_id
+        return False
 
 ##################################################################################
 #PREREQUISITES#
@@ -89,13 +94,13 @@ AAtable = {
 
 #CDR Definitions - Chothia/IMGT +2 on either side...
 
-definitions = {		 
-		"chothia" : {"L1" : ["L22","L23","L24", "L25", "L26", "L27", "L28", "L29", "L30", "L31", "L32", "L33", "L34","L35","L36"], 
-					"L2" : ["L48","L49","L50", "L51", "L52", "L53", "L54", "L55", "L56","L57","L58"],
-					"L3" : ["L87","L88","L89", "L90", "L91", "L92", "L93", "L94", "L95", "L96", "L97","L98","L99"], 
-					"H1" : ["H24","H25","H26", "H27", "H28", "H29", "H30", "H31", "H32","H33","H34"], 
-					"H2" : ["H50","H51","H52", "H53", "H54", "H55", "H56","H57","H58"] ,
-					"H3" : ["H93","H94","H95", "H96", "H97", "H98", "H99", "H100", "H101", "H102","H103","H104"]},
+definitions = {                 
+                "chothia" : {"L1" : ["L22","L23","L24", "L25", "L26", "L27", "L28", "L29", "L30", "L31", "L32", "L33", "L34","L35","L36"], 
+                                        "L2" : ["L48","L49","L50", "L51", "L52", "L53", "L54", "L55", "L56","L57","L58"],
+                                        "L3" : ["L87","L88","L89", "L90", "L91", "L92", "L93", "L94", "L95", "L96", "L97","L98","L99"], 
+                                        "H1" : ["H24","H25","H26", "H27", "H28", "H29", "H30", "H31", "H32","H33","H34"], 
+                                        "H2" : ["H50","H51","H52", "H53", "H54", "H55", "H56","H57","H58"] ,
+                                        "H3" : ["H93","H94","H95", "H96", "H97", "H98", "H99", "H100", "H101", "H102","H103","H104"]},
                 "imgt" : {"L1" : ["L25","L26","L27","L28","L29","L30","L31","L32","L33","L34","L35","L36","L37","L38","L39","L40"],
                                         "L2" : ["L54","L55","L56","L57","L58","L59","L60","L61","L62","L63","L64","L65","L66", "L67"],
                                         "L3" : ["L103","L104","L105","L106","L107","L108","L109","L110","L111","L112","L113","L114","L115","L116","L117","L118","L119"],
@@ -110,88 +115,88 @@ definitions = {
 
 def parsePSAArea(psafile):
 
-    dicto = dict()
-    curr_chain = 'H'
-    dicto['H'] = dict()
-    dicto['L'] = dict()     #Initialise an empty dictionary, dicto = {'H':{},'L':{}}
-    last = -1
-    
-    for line in open(psafile):
-        line = line.strip()    #Creat a list, items of which were separated by \n
-        if line[0:6] =='ACCESS':
-            sid_int = int(line[6:11])
-            if sid_int<last:
-                curr_chain = 'L'
-            last = sid_int
-            sid = line[6:12].replace(" ","")
-            dicto[curr_chain][sid] = float(line[55:61])
-				
-    return dicto
+        dicto = dict()
+        curr_chain = 'H'
+        dicto['H'] = dict()
+        dicto['L'] = dict()     #Initialise an empty dictionary, dicto = {'H':{},'L':{}}
+        last = -1
+
+        for line in open(psafile):
+                        line =        line.strip()    #Creat a list, items of which were separated by \n
+                        
+                        if line[0:6] =='ACCESS':
+                                sid_int = int(line[6:11])
+                                if sid_int<last:
+                                        curr_chain = 'L'
+                                last = sid_int
+                                sid = line[6:12].replace(" ","")
+                                dicto[curr_chain][sid] = float(line[55:61])
+                                
+        return dicto
 
 #############################################################################################
 #PARSES the PSA OUTPUT, Chains should be HEAVY FIRST, then LIGHT.
 
-def parsePSA(psafile):
+def parsePSA(psafile, verbose=True):
 
-    dicto = dict()
-    curr_chain = 'H'
-    dicto['H'] = dict()
-    dicto['L'] = dict()     #Initialise an empty dictionary, dicto = {'H':{},'L':{}}
-    last = -1
-	
-    for line in open(psafile):
-        line = line.strip()    #Create a list, items of which were separated by \n
-        #print line
-        #print line[55:61],line[61:67]	
-        if line[0:6] =='ACCESS':
-            sid_int = int(line[6:11])
-            if sid_int<last:
-                curr_chain = 'L'
-            last = sid_int
-            sid = line[6:12].replace(" ","")
-            dicto[curr_chain][sid] = float(line[61:67])     #This code populates the dictionary with the appropriate info...
-
-    return dicto
+        dicto = dict()
+        curr_chain = 'H'
+        dicto['H'] = dict()
+        dicto['L'] = dict()     #Initialise an empty dictionary, dicto = {'H':{},'L':{}}
+        last = -1
+        
+        for line in open(psafile):
+                        line =        line.strip()    #Create a list, items of which were separated by \n
+                        if verbose:
+                            print(line)
+                        if line[0:6] =='ACCESS':
+                                sid_int = int(line[6:11])
+                                if sid_int<last:
+                                        curr_chain = 'L'
+                                last = sid_int
+                                sid = line[6:12].replace(" ","")
+                                dicto[curr_chain][sid] = float(line[61:67])     #This code populates the dictionary with the appropriate info...
+        return dicto
 
 #############################################################################################
 #STARTS the PSA SOFTWARE - VERSION DEPENDS ON OS
 
-def runPSA(pdb_file,where_to):
-	
-    extension = ""
+def runPSA(pdb_file,where_to,verbose=True):
+        
+        extension = ""
 
-    #If we are on a mac, run the mac version.
-    if (sys.platform=='darwin'):
-        extension = "_mac"
-    os.system(join(local_path,"aux","./psa"+extension)+" -t "+pdb_file+" > "+where_to)      #the bash code to run PSA
+        #If we are on a mac, run the mac version.
+        if (sys.platform=='darwin'):
+                extension = "_mac"
+        os.system("psa"+extension+" -t "+pdb_file+" > "+where_to)      #the bash code to run PSA
 
 #############################################################################################
 #CREATES a TEMPORARY FOLDER in the USER DIRECTORY. Returns as a variable#
 def create_temp_folder():
-    dirpath = tempfile.mkdtemp()
-    return dirpath
+        dirpath = tempfile.mkdtemp()
+        return dirpath
 
 #############################################################################################
 #NORMALISES HYDROPHOBICITY to a Z-SCORE#
 
 def normalize(matrix,index):
 
-    vals = []
+        vals = []
 
-    for residue in matrix:
-        vals.append(matrix[residue][index]) #adds the appropriate hydrophobicity value H(R,S), unnormalised hydrophobicity R in scoring scheme S
-	
-    annotation = dict()
-	
-    mu = np.mean(vals)      #compute mean of the list
-    sigma = np.std(vals)    #compute sd of the list
-	
-    for residue in matrix:
+        for residue in matrix:
+                vals.append(matrix[residue][index]) #adds the appropriate hydrophobicity value H(R,S), unnormalised hydrophobicity R in scoring scheme S
+        
+        annotation = dict()
+        
+        mu = np.mean(vals)      #compute mean of the list
+        sigma = np.std(vals)    #compute sd of the list
+        
+        for residue in matrix:
 
-        #Normalizing to between 1 and 2
-        annotation[residue]= ((matrix[residue][index]+(0-min(vals)))/((max(vals)-min(vals))))+1.0
-	
-    return annotation
+                #Normalizing to between 1 and 2
+                annotation[residue]= ((matrix[residue][index]+(0-min(vals)))/((max(vals)-min(vals))))+1.0
+        
+        return annotation
 
 ############################################################################################
 #FUNCTION to EVALUATE CHARGE of RESIDUES#
@@ -206,16 +211,16 @@ residue_classes = ['hydrophobic','positive','negative']
 #######################################################################################
 #PRIMARY ANNOTATING FUNCTION#
 
-def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,numbering_scheme):
-	
+def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,numbering_scheme,output_path,verbose=True):
+        
         #Load In All Hydrophobicity Information from hydrophobics.txt
 
         hydrophobics = dict()
         
-        for line in open(join(local_path,'Hydrophobics.txt')):
-            line = line.strip().split('\t')
-            hydrophobics[line[0].upper()] = (float(line[1]),float(line[2]),float(line[3]),float(line[4]),float(line[5]))    #key = ALA,ILE etc. value = tuple with 5 separate scores
-	
+        for line in files(__package__).joinpath('dat', 'Hydrophobics.txt').read_text().splitlines():
+                line = line.strip().split('\t')
+                hydrophobics[line[0].upper()] = (float(line[1]),float(line[2]),float(line[3]),float(line[4]),float(line[5]))    #key = ALA,ILE etc. value = tuple with 5 separate scores
+        
         #Normalize the hydrophobics
 
         hydrophobicity_annotation = normalize(hydrophobics,annotation_index)    #calls up a function to normalise the scores within requested scoring system
@@ -223,10 +228,11 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
         #Set up a temporary directory
 
         temp_dir = create_temp_folder()
-	
+        
         os.mkdir(join(temp_dir,'surface'))      #Creates a temporary directory called surface
 
-        print("Temporary results stored in", temp_dir)
+        if verbose:
+            print("Temporary results stored in", temp_dir)
 
         chothia_file = join(temp_dir,'input.pdb')
 
@@ -239,15 +245,14 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
 
         runPSA(chothia_file,surface_file)  #Starts up the PSA software, depending on your current OS
 
-        asa = parsePSA(surface_file)    #Returns a dictionary with PSA values for each H or L chain
-	
+        asa = parsePSA(surface_file, verbose=verbose)    #Returns a dictionary with PSA values for each H or L chain
+        
         asa_area = parsePSAArea(surface_file)   #Returns a dictionary with total areas for each side chain within each H or L chain
         
 
         #STEP 2: Evaluate Hydrophobicity-Scaled Accessible Surface Areas (HASAs) and Charges
-	
-        ab_structure = {'H':PDBchain(chothia_file,'H'),'L':PDBchain(chothia_file,'L')}  #Load in the ab heavy and light chains in following format
         
+        ab_structure = {'H':PDBchain(chothia_file,'H'),'L':PDBchain(chothia_file,'L')}  #Load in the ab heavy and light chains in following format
         heavy_fv_charge = 0
         light_fv_charge = 0
         h1_charge = 0
@@ -262,10 +267,10 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
         num_light_fv_charged = 0
 
         residues = dict()
-	
+        
         for chain in ['H','L']:
                 for elem in sorted(ab_structure[chain].residues):
-			
+                        
                         typ = ab_structure[chain].residues[elem].res_type   #Assign the residue a type
 
                         r_elem = {'res':ab_structure[chain].residues[elem],'typ':typ,'charge':0}   #store this type, add future properties
@@ -275,28 +280,28 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
 
                         try:
                                 res_asa = asa[chain][str(elem[0])+elem[1]]      #Looks up in the returned dictionaries from PSA software for asa['H']['4H'], for example
-                                #print res_asa,elem[0],elem[1]
                                 res_asa_area = asa_area[chain][str(elem[0])+elem[1]]    #Looks up as above, but in the area dictionary
-                                #print res_asa_area,elem[0],elem[1]
-			
+                        
                         except KeyError:
                                 #IN PROGRESS: Sometimes ASA skips residues -- especially the terminal ones.
                                 sys.stderr.write("ASA ERROR: %s" % input_file)  #Write these messages to standard error for diagnosis
-                                sys.stderr.write(" Method: %d\n" % annotation)  #Write these messages to standard error for diagnosis
-                                quit()
+                                #sys.stderr.write(" Method: %d\n" % annotation)  #Write these messages to standard error for diagnosis
+                                #quit()
                                 
                         if res_asa < 7.5:       #If residue is buried (accessible surface area of less than 7.5, ignore.
                                 continue
 
                         r_elem['asa'] = res_asa             #Populates residue dictionary with asa score
-                        r_elem['asa_prop'] = (res_asa/100)
                         r_elem['asa_sum'] = res_asa_area    #Populates residue diction with asa area score
                         if np.isnan(r_elem['asa_sum']) == True:
-                                print("NAN RESIDUE DETECTED: "+r_elem['typ'],chain,elem[0],elem[1]+"\n")
+                            if verbose: print("NAN Residue Detected: "+r_elem['typ'],chain,elem[0]+elem[1])
+                            break
                         r_elem['hydrophobic'] = float(hydrophobicity_annotation[typ]) #Looks up normalised hydrophobicity score for this residue, populates residue dictionary.        
-                        residues[(chain,elem)] = r_elem     #Finally collates all residues in the ab together, key is chain and number and value is their property dictionary
-		
                 
+                        
+                        residues[(chain,elem)] = r_elem     #Finally collates all residues in the ab together, key is chain and number and value is their property dictionary
+                
+
                 #Define CDR neighborhood- so as not to calculate CDRs only...
                 cdr_vicinity = []
 
@@ -307,10 +312,10 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                 #Calculate cdrs and their neighbors.
                 number_cdr_residues = 0
                 number_heavy_fv_residues = 0
-                number_light_fv_residues = 0	
-	
+                number_light_fv_residues = 0        
+        
                 for r1 in residues:
-                        numbering = r1[0]+str(r1[1][0])	  #residues dictionary has tuple keys: (chain,elem); so eg. H111, no insertion code
+                        numbering = r1[0]+str(r1[1][0])          #residues dictionary has tuple keys: (chain,elem); so eg. H111, no insertion code
                         #print "**********"+str(residues[r1]['typ'])+"-"+str(r1[0])+str(r1[1][0])+"**********"
                         if is_CDR(numbering,numbering_scheme)==False:
                                 if r1[0] == "H":
@@ -326,14 +331,15 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                 residues[r1]['positive'] = 1
                                                 residues[r1]['charge'] = 1
                                         elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                heavy_fv_charge = heavy_fv_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH.
+                                                heavy_fv_charge = heavy_fv_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH.
                                                 num_heavy_fv_charged += 1
                                                 residues[r1]['positive'] = 0.1
                                                 residues[r1]['charge'] = 0.1
-				
+                                
                                         number_heavy_fv_residues += 1
 
-                                        #print "Heavy Fv Charge is: ",heavy_fv_charge
+                                        if verbose:
+                                            print(str(r1),str(residues[r1]['typ']),"Heavy Fv Charge is: ",heavy_fv_charge)
 
                                         continue
 
@@ -349,14 +355,15 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                 residues[r1]['positive'] = 1
                                                 residues[r1]['charge'] = 1
                                         elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                light_fv_charge = light_fv_charge + 0.1	
+                                                light_fv_charge = light_fv_charge + 0.1        
                                                 num_light_fv_charged += 1
                                                 residues[r1]['positive'] = 0.1
                                                 residues[r1]['charge'] = 0.1
 
                                         number_light_fv_residues += 1
-
-                                        #print "Light Fv Charge is: ",light_fv_charge
+                                        
+                                        if verbose:
+                                            print(str(r1),str(residues[r1]['typ']),"Light Fv Charge is: ",light_fv_charge)
 
                                         continue
 
@@ -375,7 +382,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         residues[r1]['positive'] = 1
                                                         residues[r1]['charge'] = 1
                                                 elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                        l1_charge = l1_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
+                                                        l1_charge = l1_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
                                                         residues[r1]['positive'] = 0.1
                                                         residues[r1]['charge'] = 0.1
                                                         num_cdr_charged += 1
@@ -393,7 +400,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         residues[r1]['positive'] = 1
                                                         residues[r1]['charge'] = 1
                                                 elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                        l2_charge = l2_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
+                                                        l2_charge = l2_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
                                                         residues[r1]['positive'] = 0.1
                                                         residues[r1]['charge'] = 0.1
                                                         num_cdr_charged += 1
@@ -410,7 +417,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         residues[r1]['positive'] = 1
                                                         residues[r1]['charge'] = 1
                                                 elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                        l3_charge = l3_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
+                                                        l3_charge = l3_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
                                                         residues[r1]['positive'] = 0.1
                                                         residues[r1]['charge'] = 0.1
                                                         num_cdr_charged += 1
@@ -427,11 +434,14 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                 residues[r1]['positive'] = 1
                                                 residues[r1]['charge'] = 1
                                         elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                light_fv_charge = light_fv_charge + 0.1	
+                                                light_fv_charge = light_fv_charge + 0.1        
                                                 num_light_fv_charged += 1
                                                 residues[r1]['positive'] = 0.1
                                                 residues[r1]['charge'] = 0.1
                                         number_light_fv_residues += 1
+
+                                        if verbose:
+                                            print(str(r1),str(residues[r1]['typ']),"Light Fv Charge is: ",light_fv_charge)
 
 
                                 elif r1[0] == "H":
@@ -447,7 +457,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         residues[r1]['positive'] = 1
                                                         residues[r1]['charge'] = 1
                                                 elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                        h1_charge = h1_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
+                                                        h1_charge = h1_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
                                                         num_cdr_charged += 1
                                                         residues[r1]['positive'] = 0.1
                                                         residues[r1]['charge'] = 0.1
@@ -464,7 +474,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         residues[r1]['positive'] = 1
                                                         residues[r1]['charge'] = 1
                                                 elif AAtable[str(residues[r1]['typ'])] == "H":
-                                                        h2_charge = h2_charge + 0.1	#appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
+                                                        h2_charge = h2_charge + 0.1        #appropriate at pH 7.4 according to Henderson-Hasselbalch. Could generalise method to any given pH by evaluating this equation.
                                                         num_cdr_charged += 1
                                                         residues[r1]['positive'] = 0.1
                                                         residues[r1]['charge'] = 0.1
@@ -503,6 +513,10 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                 residues[r1]['charge'] = 0.1
                                         number_heavy_fv_residues += 1
 
+                                        if verbose:
+                                            print(str(r1),str(residues[r1]['typ']),"Heavy Fv Charge is: ",heavy_fv_charge)
+
+
                                 number_cdr_residues += 1
 
                                 if r1 not in cdr_vicinity:
@@ -531,15 +545,16 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                 if d < 4.0:       #Arbitrary cutoff distance, here 4.0A, to assign non-CDR residue as being in the "CDR neighbourhood".
                                         if r2 not in cdr_vicinity:
                                                 cdr_vicinity.append(r2)     #Add this one if not already in the list!
-                                                break
+                                                
                 #print residues
 
                 if number_light_fv_residues != 0:
-                        print("We have ",len(cdr_vicinity)," residues in the CDR area of which ",number_cdr_residues,' are actual CDR residues...')
-                        print("Out of a total of ",len(residues),' residues that were taken into account.')
+                        if verbose:
+                            print("\nWe have ",len(cdr_vicinity)," residues in the CDR vicinity of which ",number_cdr_residues,' are genuine CDR residues.')
+                            print("A total of ",len(residues),' residues have been recorded.')
                         
-                        #On this iteration, with both H and L in our residues dictionary, look for salt bridges and neutralise charge if we find they exist...
-
+                            #On this iteration, with both H and L in our residues dictionary, look for salt bridges and neutralise charge if we find they exist...
+                            print("\nChecking for possible salt bridges using a distance cutoff of 3.2A between formally, oppositely charged residues.\n")
                         for r1 in residues:
                             for r2 in residues:
                                 if r1 == r2:
@@ -556,11 +571,11 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                         d = res1.sb_distance(res1,res2)
                                         #print r1[0],r1[1][0],r1[1][1],r2[0],r2[1][0],r2[1][1]
                                         if d < 3.2:     #Literature recommended cutoff for salt bridge formation
-                                            residues[r1]['Positive'] = 0
-                                            residues[r1]['Charge'] = 0
+                                            residues[r1]['positive'] = 0
+                                            residues[r1]['charge'] = 0
                                             residues[r1]['hydrophobic'] = hydrophobicity_annotation["GLY"]
-                                            residues[r2]['Negative'] = 0
-                                            residues[r2]['Charge'] = 0      #Neutralise all charges - assume in permanent salt bridge so not physiologically relevant
+                                            residues[r2]['negative'] = 0
+                                            residues[r2]['charge'] = 0      #Neutralise all charges - assume in permanent salt bridge so not physiologically relevant
                                             residues[r2]['hydrophobic'] = hydrophobicity_annotation["GLY"]
                                             sb_list.append((str(r1[0])+str(r1[1][0])+str(r1[1][1])+": "+str(res1.res_type),str(r2[0])+str(r2[1][0])+str(r2[1][1])+": "+str(res2.res_type),str("{0:.4f}".format(d))))
                                             num_saltbridges += 1
@@ -594,13 +609,13 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
     
                 for r1 in residues:
                         total_area+=residues[r1]['asa_sum']
-                        h_asa_total+=residues[r1]['asa_prop']*residues[r1]['hydrophobic'] #Directly multiply each residue's (all residues) proportional asa by its hydrophobicity score (linear measure!)
-                        c_asa_total+=residues[r1]['asa_prop']*residues[r1]['charge'] #Directly multiply each residue's (all residues) proportional asa by its charge (linear measure!)
+                        h_asa_total+=residues[r1]['asa_sum']*residues[r1]['hydrophobic'] #Directly multiply each residue's (all residues) asa by its hydrophobicity score (linear measure!)
+                        c_asa_total+=residues[r1]['asa_sum']*residues[r1]['charge'] #Directly multiply each residue's (all residues) asa by its charge (linear measure!)
                         #print c_asa_total,r1,residues[r1]['typ']
                         if r1[0] == "H":
-                            c_asa_heavyfv_total += residues[r1]['asa_prop']*residues[r1]['charge']
+                            c_asa_heavyfv_total += residues[r1]['asa_sum']*residues[r1]['charge']
                         elif r1[0] == "L":
-                            c_asa_lightfv_total += residues[r1]['asa_prop']*residues[r1]['charge']
+                            c_asa_lightfv_total += residues[r1]['asa_sum']*residues[r1]['charge']
                         
                 #Calculate CDR-only surface area (CDR ASA)
                 cdr_area = 0.0
@@ -621,53 +636,71 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                 for r1 in cdr_vicinity:
                         
                         cdr_area+=residues[r1]['asa_sum']
-                        h_asa_cdr+=residues[r1]['asa_prop']*residues[r1]['hydrophobic']  #Directly multiply each residue's (CDR vicinity residues) asa by its hydrophobicity score (linear!)
-                        print(r1,residues[r1]['typ'], residues[r1]['asa_prop'], residues[r1]['hydrophobic'], (residues[r1]['asa_prop']*residues[r1]['hydrophobic']))
-                        c_asa_cdr+=residues[r1]['asa_prop']*residues[r1]['charge']   #Directly multiply each residue's (CDR vicinity residues) asa by its charge (linear!)
+                        h_asa_cdr+=residues[r1]['asa_sum']*residues[r1]['hydrophobic']  #Directly multiply each residue's (CDR vicinity residues) asa by its hydrophobicity score (linear!)
+                        c_asa_cdr+=residues[r1]['asa_sum']*residues[r1]['charge']   #Directly multiply each residue's (CDR vicinity residues) asa by its charge (linear!)
                         if r1[0] == "H":
-                            c_asa_hcdr += residues[r1]['asa_prop']*residues[r1]['charge']
+                            c_asa_hcdr += residues[r1]['asa_sum']*residues[r1]['charge']
                         elif r1[0] == "L":
-                            c_asa_lcdr += residues[r1]['asa_prop']*residues[r1]['charge']
-                
-                if number_light_fv_residues != 0:
-                        print("Total Surface Area Is: ",total_area)
-                        print("CDR Vicinity Surface Area is: ",cdr_area)
-                        print("Total Hydrophobic Accesible Surface Area: ",h_asa_total)
-                        print("CDR Hydrophobic Accessible Surface Area: ",h_asa_cdr)
-                        print("Total Charge Accessible Surface Area: ",c_asa_total)
-                        print("CDR Charge Accessible Surface Area: ",c_asa_cdr)
-                        print("Net L1 Charge is: ",l1_charge)
-                        print("Net L2 Charge is: ",l2_charge)
-                        print("Net L3 Charge is: ",l3_charge)
-                        print("Net H1 Charge is: ",h1_charge)
-                        print("Net H2 Charge is: ",h2_charge)
-                        print("Net H3 Charge is: ",h3_charge)
-                        print("Net Heavy CDR Charge is: ",str(float(sum([h1_charge,h2_charge,h3_charge]))))
-                        print("Net Light CDR Charge is: ",str(float(sum([l1_charge,l2_charge,l3_charge]))))
-                        print("Net CDR Charge is: ",str(float(sum([l1_charge,l2_charge,l3_charge,h1_charge,h2_charge,h3_charge]))))
-                        print("Net Heavy Fv Charge is: ",heavy_fv_charge)
-                        print("Net Light Fv Charge is: ",light_fv_charge)
+                            c_asa_lcdr += residues[r1]['asa_sum']*residues[r1]['charge']
 
-                        print("Number of Charged CDR Residues: "+str(num_cdr_charged)+"/"+str(number_cdr_residues))
-                        print("Number of Charged Heavy Fv Residues: "+str(num_heavy_fv_charged)+"/"+str(number_heavy_fv_residues))
-                        print("Number of Charged Light Fv Residues: "+str(num_light_fv_charged)+"/"+str(number_light_fv_residues))
 
-                        print("Fraction of Charged CDR Residues Is: ",str(float(num_cdr_charged)/float(number_cdr_residues)))
-                        print("Fraction of Charged Heavy Fv Residues Is: ",str(float(num_heavy_fv_charged)/float(number_heavy_fv_residues)))
-                        print("Fraction of Charged Light Fv Residues Is: ",str(float(num_light_fv_charged)/float(number_light_fv_residues)))
-            
-                        print("Number of Salt Bridges Is: ", str(num_saltbridges))
 
-                        print(sb_list)
+                #####NEW CALCULATION OF NET CHARGE#####
+                new_hfv_charge = 0
+                new_lfv_charge = 0
 
-		###################################################################################################
+                for r1 in residues:
+                        if r1[0] == "H":
+                            if residues[r1]['charge'] != 0:
+                                if verbose:
+                                    print(str(r1),residues[r1]['typ'],residues[r1]['charge'])
+                                new_hfv_charge += residues[r1]['charge']
+                        elif r1[0] == "L":
+                            if residues[r1]['charge'] != 0:
+                                if verbose:
+                                    print(str(r1),residues[r1]['typ'],residues[r1]['charge'])
+                                new_lfv_charge += residues[r1]['charge']
+
+
+                if number_light_fv_residues != 0 and verbose:
+                        print("\nSUMMARY HYDROPHOBICITY AND CHARGE RESULTS:\n")
+                        
+                        print("ABSOLUTE SURFACE AREA VALUES")
+                        print("The Total Absolute Surface Area of your Fv is: ",total_area)
+                        print("The CDR Vicinity Absolute Surface Area of your Fv is: ",cdr_area)
+
+                        print("\nLINEARLY-WEIGHTED HYDROPHOBICITY AND CHARGE")
+                        print("The Total LINEARLY Surface-weighted Hydrophobicity of your Fv is: ",h_asa_total)
+                        print("The CDR LINEARLY Surface-weighted Hydrophobicity of your Fv is: ",h_asa_cdr)
+                        print("The Total LINEARLY Surface-weighted Charge of your Fv is: ",c_asa_total)
+                        print("The CDR LINEARLY Surface-weighted Charge of your Fv is: ",c_asa_cdr)
+                        """
+                        print "\nSEQUENCE-DETERMINED CHARGE PROPERTIES"
+                        print "Net L1 Charge of your Fv is: ",l1_charge
+                        print "Net L2 Charge of your Fv is: ",l2_charge
+                        print "Net L3 Charge of your Fv is: ",l3_charge
+                        print "Net H1 Charge of your Fv is: ",h1_charge
+                        print "Net H2 Charge of your Fv is: ",h2_charge
+                        print "Net H3 Charge of your Fv is: ",h3_charge
+                        print "Net Heavy CDR Charge of your Fv is: ",str(float(sum([h1_charge,h2_charge,h3_charge])))
+                        print "Net Light CDR Charge of your Fv is: ",str(float(sum([l1_charge,l2_charge,l3_charge])))
+                        print "Net CDR Charge of your Fv is: ",str(float(sum([l1_charge,l2_charge,l3_charge,h1_charge,h2_charge,h3_charge])))
+                        """
+                        print("Net Heavy Fv Charge of your Fv is: ",new_hfv_charge)
+                        print("Net Light Fv Charge of your Fv is: ",new_lfv_charge)
+                        print("Number of Charged CDR Residues in your Fv is: "+str(num_cdr_charged)+"/"+str(number_cdr_residues))
+                        print("Number of Charged Heavy Fv Residues in your Fv is: "+str(num_heavy_fv_charged)+"/"+str(number_heavy_fv_residues))
+                        print("Number of Charged Light Fv Residues in your Fv is: "+str(num_light_fv_charged)+"/"+str(number_light_fv_residues))
+                        print("Fraction of Charged CDR Residues in your Fv is: ",str(float(num_cdr_charged)/float(number_cdr_residues)))
+                        print("Fraction of Charged Heavy Fv Residues in your Fv is: ",str(float(num_heavy_fv_charged)/float(number_heavy_fv_residues)))
+                        print("Fraction of Charged Light Fv Residues in your Fv is: ",str(float(num_light_fv_charged)/float(number_light_fv_residues)))
+                        print("Number of Salt Bridges in your Fv is: ", str(num_saltbridges))
+                        print("Salt bridge components: " + str(sb_list))
+
+                ###################################################################################################
 
                 #ADJACENCY MATRIX FOR THE ENTIRE MOLECULE
-                patch_pos_hfv = 0
-                patch_pos_lfv = 0
-                patch_neg_hfv = 0
-                patch_neg_lfv = 0
-
+                
                 adj_matrix = dict()
                 for i in residue_classes:       #Hydrophobic, Positively Charged, or Negatively Charged           
                         adj_matrix[i] = dict()
@@ -693,22 +726,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                         if c1 in residues[r1] and c2 in residues[r2]:
                                                                 #The Coulombic measure.
                                                                 coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d)
-                                                                adj_matrix[c1][c2] += coulombic_score
-                                                        
-                                                        if c1 in residues[r1] and c2 in residues[r2]:
-                                                                if r1[0] == "H" and c1 == "positive":
-                                                                    coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d)
-                                                                    patch_pos_hfv += coulombic_score
-                                                                elif r1[0] == "H" and c1 == "negative":
-                                                                    coulombic_score = -(residues[r1][c1]*residues[r2][c2])/(d*d)
-                                                                    patch_neg_hfv += coulombic_score
-                                                                elif r1[0] == "L" and c1 == "positive":
-                                                                    coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d)
-                                                                    patch_pos_lfv += coulombic_score
-                                                                elif r1[0] == "L" and c1 == "negative":
-                                                                    coulombic_score = -(residues[r1][c1]*residues[r2][c2])/(d*d)
-                                                                    patch_neg_lfv += coulombic_score
-                
+                                                                adj_matrix[c1][c2] += coulombic_score    #THIS IS THE TOTAL PATCH HYDROPHOBICITY SCORE!
                 #ADJACENCY MATRIX FOR JUST THE CDRs
                 
                 adj_matrix_cdr = dict()
@@ -718,7 +736,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                 adj_matrix_cdr[i][j] = 0
 
                 for r1 in cdr_vicinity:
-                    for r2 in cdr_vicinity:
+                        for r2 in cdr_vicinity:
                                 if r1 != r2:        #As above, but just for residues in the CDR vicinity
 
                                         res1 = residues[r1]['res']
@@ -731,26 +749,27 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                                                 continue        #ignore pairwise combination if >7.5A apart
 
                                         for c1 in residue_classes:        
-                                                #print c1
                                                 for c2 in residue_classes:
-                                                    #print c2
                                                     if c1 == c2:        #Only interested in patches of the same type of interaction (eg. hydrophob, +ve charge or -ve charge)
                                                         if c1 in residues[r1] and c2 in residues[r2]:
                                                                 #The Coulombic measure.
-                                                                coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d) #OLD METHOD
-                                                                adj_matrix_cdr[c1][c2] += coulombic_score
+                                                                coulombic_score = (residues[r1][c1]*residues[r2][c2])/(d*d)
+                                                                adj_matrix_cdr[c1][c2] +=coulombic_score    #THIS IS THE CDR PATCH HYDROPHOBICITY SCORE!
                                                                 
 
-                if number_light_fv_residues != 0:
-                        print("Adjacency matrix, total: ",adj_matrix)
-                        print("Adjacency matrix, CDR: ",adj_matrix_cdr)
+                if number_light_fv_residues != 0 and verbose:
+                        print("\nPATCH-WEIGHTED HYDROPHOBICITY")
+                        print("The Total PATCH Surface-weighted Hydrophobicity of your Fv is: ",adj_matrix['hydrophobic']['hydrophobic'])
+                        print("The CDR PATCH Surface-weighted Hydrophobicity of your Fv is: ",adj_matrix_cdr['hydrophobic']['hydrophobic'])
                 
 
                 
                 ##########################################################################################################
 
                 #Full statistics used for calculations.                
-                if number_light_fv_residues != 0:                
+                if number_light_fv_residues != 0:
+                        if verbose:
+                            print(cdr_vicinity)
                         stats = dict()
                         stats[annotation_index] = dict()
                         stats[annotation_index]['Patch_Hydrophob_CDR'] = float("{0:.4f}".format(adj_matrix_cdr['hydrophobic']['hydrophobic']))     #CDR Vicinity Patch HASA
@@ -784,15 +803,7 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                         stats[annotation_index]['Proportion Charged CDR Residues'] = float("{0:.4f}".format(float(num_cdr_charged)/float(number_cdr_residues)))
                         stats[annotation_index]['Proportion Charged Heavy Fv Residues'] = float("{0:.4f}".format(float(num_heavy_fv_charged)/float(number_heavy_fv_residues)))
                         stats[annotation_index]['Proportion Charged Light Fv Residues'] = float("{0:.4f}".format(float(num_light_fv_charged)/float(number_light_fv_residues)))
-                        
-                        stats[annotation_index]['Patch_Pos_Heavy_Fv_Charge'] = float("{0:.4f}".format(patch_pos_hfv))
-                        stats[annotation_index]['Patch_Neg_Heavy_Fv_Charge'] = float("{0:.4f}".format(patch_neg_hfv))
-                        stats[annotation_index]['Patch_Pos_Light_Fv_Charge'] = float("{0:.4f}".format(patch_pos_lfv))
-                        stats[annotation_index]['Patch_Neg_Light_Fv_Charge'] = float("{0:.4f}".format(patch_neg_lfv))
-                        stats[annotation_index]['Patch_Heavy_Fv_Charge'] = patch_pos_hfv+patch_neg_hfv
-                        stats[annotation_index]['Patch_Light_Fv_Charge'] = patch_pos_lfv+patch_neg_lfv
-                        stats[annotation_index]['Patch SFvCSP'] = stats[annotation_index]['Patch_Heavy_Fv_Charge']*stats[annotation_index]['Patch_Light_Fv_Charge']
-
+                        """
                         stats[annotation_index]['Net H1 Charge'] = h1_charge
                         stats[annotation_index]['Net H2 Charge'] = h2_charge
                         stats[annotation_index]['Net H3 Charge'] = h3_charge
@@ -802,14 +813,69 @@ def CreateAnnotation(annotation_index,which_ph,input_file,output_file,chains,num
                         stats[annotation_index]['Net Heavy CDR Charge'] = float("{0:.1f}".format(sum([h1_charge,h2_charge,h3_charge])))
                         stats[annotation_index]['Net Light CDR Charge'] = float("{0:.1f}".format(sum([l1_charge,l2_charge,l3_charge])))
                         stats[annotation_index]['Net Overall CDR Charge'] = float("{0:.1f}".format(sum([h1_charge,h2_charge,h3_charge,l1_charge,l2_charge,l3_charge])))
-                        stats[annotation_index]['Net Heavy Fv Charge'] = float("{0:.1f}".format(heavy_fv_charge))
-                        stats[annotation_index]['Net Light Fv Charge'] = float("{0:.1f}".format(light_fv_charge))
-                        stats[annotation_index]['SFvCSP'] = heavy_fv_charge*light_fv_charge
-                        
-                        pickle.dump(stats,open(output_file,'w'))    #Write the stats dictionary to a pickle file, non-binary format
-                
+                        """
+                        stats[annotation_index]['Net Heavy Fv Charge'] = float("{0:.1f}".format(new_hfv_charge))
+                        stats[annotation_index]['Net Light Fv Charge'] = float("{0:.1f}".format(new_lfv_charge))
+                        stats[annotation_index]['SFvCSP'] = float("{0:.2f}".format(new_hfv_charge*new_lfv_charge))
+
+                        pickle.dump(stats,open(output_file,'wb'))    #Write the stats dictionary to a pickle file, non-binary format
+
                 os.system('rm -rf '+temp_dir)   #Finally, forcibly remove all temporary files + folders
 
+        #WRITE THE ANNOTATED PDB FILE!
+        
+        string_compat_cdrvic = []
+        for q in cdr_vicinity:
+            new_tup = (q[0],(str(q[1][0]),q[1][1]))
+            string_compat_cdrvic.append(new_tup)
+
+        gen_imgt_cdrs = ['27','28','29','30','31','32','33','34','35','36','37','38','56','57','58','59','60','61','62','63','64','65','105','106','107','108','109','110','111','112','113','114','115','116','117']
+
+        if verbose:
+            print(string_compat_cdrvic)
+        
+        with open(input_file,"r") as f:
+            with open(input_file[:-4] + "_Annotated.pdb","w") as fo:
+                for line in f.readlines():
+                    if line[0:4] == "ATOM":
+                        line = line.strip()
+                        residue_id = str(line[23:27].replace(" ",""))
+                        res,ins = stripInsertionCode(residue_id)
+                        #print res,ins
+                        res_tuple = (line[21],(res,ins))
+                        #print res_tuple
+                        #print string_compat_cdrvic
+                        
+                        if res in gen_imgt_cdrs:
+                            fo.write("HETATM"+line[6:55])
+                        else:
+                            fo.write(line[0:55])
+
+                        #if res_tuple in string_compat_cdrvic:
+                            #    fo.write("HETATM"+line[6:55])
+                            #else:
+                            #    fo.write(line[0:55])
+                         
+                        if res_tuple in string_compat_cdrvic:
+                            if verbose:
+                                print(res, ins, res_tuple, "yes")
+                            if line[17:20] == "LYS" or line[17:20] == "ARG":
+                                fo.write(" 1.00 ")
+                            elif line[17:20] == "HIS":
+                                fo.write(" 0.10 ")
+                            elif line[17:20] == "GLU" or line[17:20] == "ASP":
+                                fo.write("-1.00 ")
+                            else:
+                                fo.write("    0 ")
+                            fo.write("{0:.3f}".format(hydrophobicity_annotation[line[17:20]])+"\n")
+                        else:
+                            if verbose:
+                                print(res, ins, res_tuple, "no")
+                                print("is not in the CDR vic")
+                            fo.write("    0     0\n")        
+
+        #print stats
+        return stats
 
 ##############################################################################
 #CODE STARTS HERE#
@@ -828,7 +894,7 @@ if __name__ == '__main__':
         #python Annotator.py 0 examples/cristian.pdb IG results.txt
                  
         pH = 7.4    #physiological, here predetermined but could be made an argument
-        annotation = int(sys.argv[1])    #scoring system
+        annotation = sys.argv[1]    #scoring system
         input_file = sys.argv[2]    #input file name
         chains = sys.argv[3]        #Usually IG
         region_definition = sys.argv[4]  #Chothia or IMGT

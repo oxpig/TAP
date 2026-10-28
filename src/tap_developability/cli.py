@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-
 ####################################################################################################
 ####                          The Therapeutic Antibody Profiler (TAP)                           ####
 ####################################################################################################
@@ -15,16 +13,15 @@
 ####################################################################################################
 # REQUIRED MODULES
 
-from theraprof.CDR_Profiler.CDR_Assigner import main as region_and_aa_dicts
-from theraprof.Canonical_Form_Profiler.Canonical_Form_Assigner_Abridged import main as canonical_form_dict
-from theraprof.Amino_Acid_Profiler.Heavy_Amino_Acid_Observed_Space import main as aa_observed_dict_h
-from theraprof.Amino_Acid_Profiler.Light_Amino_Acid_Observed_Space import main as aa_observed_dict_l
-from theraprof.Hydrophobicity_and_Charge_Profiler.Hydrophobicity_and_Charge_Assigner import CreateAnnotation as hydrophob_and_charge_calc
-from theraprof.Plotters.PSH_D3_Template import psh_graph
-from theraprof.Plotters.CDRLen_D3_Template import cdr_graph
-from theraprof.Plotters.PPC_D3_Template import ppc_graph
-from theraprof.Plotters.PNC_D3_Template import pnc_graph
-from theraprof.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
+from tap_developability.CDR_Profiler.CDR_Assigner import main as region_and_aa_dicts
+from tap_developability.Hydrophobicity_and_Charge_Profiler.Hydrophobicity_and_Charge_Assigner import CreateAnnotation as hydrophob_and_charge_calc
+from tap_developability.Plotters.PSH_D3_Template import psh_graph
+from tap_developability.Plotters.CDRLen_D3_Template import cdr_graph
+from tap_developability.Plotters.PPC_D3_Template import ppc_graph
+from tap_developability.Plotters.PNC_D3_Template import pnc_graph
+from tap_developability.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
+from tap_developability.structure.pdb_remove_hydrogens import pdb_remove_hydrogens
+from tap_developability.structure.process_pdb import get_modelling_details
 from ABDB.AbPDB import AntibodyParser
 from Bio import SeqIO
 import pickle as pickle
@@ -38,7 +35,7 @@ columns = 100
 linedivide = "\n\n" + ("-"*columns) + "\n\n"
 
 header = linedivide + """
-__/\\\\\\\\\\\\\\\\\\\\\\\\\\\___/\\\\\\\\\\\\\\\\____/\\\\\\\\\\\\\\\\\\\____\n _\///////\\\/////__/\\\\\\\\\\\\\\\\\\\\\\__\//////////\\\\___\n  _______\/\\\______/\\\/////////\\\_\/\\\_____\/\\\___\n   _______\/\\\_____\/\\\_______\/\\\_\/\\\\\\\\\\\\\\\\\\/____\n    _______\/\\\_____\/\\\\\\\\\\\\\\\\\\\/\\\_\/////////______\n     _______\/\\\_____\/\\\/////////\\\_\/\\\____________\n      _______\/\\\_____\/\\\_______\/\\\_\/\\\____________\n       _______\/\\\_____\/\\\_______\/\\\_\/\\\____________\n        _______\///_____\///_______\///_\///____________
+__/\\\\\\\\\\\\\\\\\\\\\\\\\\\\___/\\\\\\\\\\\\\\\\____/\\\\\\\\\\\\\\\\\\\\____\n _\\///////\\\\/////__/\\\\\\\\\\\\\\\\\\\\\\__\\//////////\\\\___\n  _______\\/\\\\______/\\\\/////////\\\\_\\/\\\\_____\\/\\\\___\n   _______\\/\\\\_____\\/\\\\_______\\/\\\\_\\/\\\\\\\\\\\\\\\\\\/____\n    _______\\/\\\\_____\\/\\\\\\\\\\\\\\\\\\\\/\\\\_\\/////////______\n     _______\\/\\\\_____\\/\\\\/////////\\\\_\\/\\\\____________\n      _______\\/\\\\_____\\/\\\\_______\\/\\\\_\\/\\\\____________\n       _______\\/\\\\_____\\/\\\\_______\\/\\\\_\\/\\\\____________\n        _______\\///_____\\///_______\\///_\\///____________
 \n\nTHE THERAPEUTIC ANTIBODY PROFILER\n
 Software developed in the Oxford Protein Informatics Group, Department of Statistics, University of Oxford\n
 Matthew I. J. Raybould (Oxford), Claire Marks (Oxford), Konrad Krawczyk (Oxford), Bruck Taddese (AstraZeneca), Jaroslaw Nowak (Oxford), Alan P. Lewis (GSK), Alexander Bujotzek (Roche), Jiye Shi (UCB), Charlotte M. Deane (Oxford)\n
@@ -46,8 +43,6 @@ If you are using this resource for a publication, please cite the following pape
 Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., Bujotzek, A., Shi, J. & Deane, C.M. (2019) Five Computational Developability Guidelines for Therapeutic Antibody Profiling Proceedings of the National Academy of Sciences USA, 116(10):4025-4030\n
 Example usage: TAP -s QVKLQESGAELARPGASVKLSCKASGYTFTNYWMQWVKQRPGQGLDWIGAIYPGDGNTRYTHKFKGKATLTADKSSSTAYMQLSSLASEDSGVYYCARGEGNYAWFAYWGQGTTVTVSS/DIELTQSPASLSASVGETVTITCQASENIYSYLAWHQQKQGKSPQLLVYNAKTLAGGVSSRFSGSGSGTHFSLKIKSLQPEDFGIYYCQHHYGILPTFGGGTKLEIK --output TAP_example_output
 """ + linedivide
-
-print(header)
 
 ####################################################################################################
 # UPDATE FLAG VALUES HERE    
@@ -104,36 +99,9 @@ def assign_flag(metric, value):
             return "green"
             
 ####################################################################################################
-# Stuff to remove hydrogens from ABodyBuilder2 output models 
-# NOTE [23 Jan 2023, Broncio]: ImmuneBuilder add hydrogens by default for openmm relaxation
-import re
-from Bio.PDB import PDBParser, PDBIO, Select
-
-_hydrogen = re.compile("[123 ]*H.*")
-
-class RemoveHydrogen(Select):
-    def accept_atom(self, atom):
-        """Verify if atoms are not Hydrogen."""
-        # atoms - get rid of hydrogens
-        name = atom.get_id()
-        return 0 if _hydrogen.match(name) else 1
-
-def pdb_remove_hydrogens(input_pdb):
-    try:
-        pdb = PDBParser().get_structure("antibody", input_pdb)
-        io = PDBIO()
-        io.set_structure(pdb)
-
-        output_model = f'{input_pdb[:-4]}.pdb'
-        io.save(output_model, RemoveHydrogen())
-
-    except Exception as e:
-        print(e)
-
-####################################################################################################
 
 # Main function that runs TAP on a sequence
-def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output, web, verbose=False):
+def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output, web, verbose=False):
 
     if True:
         CDR_data_loc = os.path.join(output, "Outputs")
@@ -218,9 +186,6 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
 
             try:
                 # Generate modelling_details.jsonp file (Now a separate step from ImmuneBuilder)
-                #import sys
-                #sys.path.append("../scripts/")
-                from theraprof.process_pdb import get_modelling_details
                 modelling_details = get_modelling_details(os.path.join(abbrev_name, abbrev_name)+".pdb",type='antibody',save=True)
                 fo.write("Saved modelling_details.jsonp for ABodyBuilder2 (ImmuneBuilder) model\n")
                
@@ -276,11 +241,11 @@ def main(heavy_name, heavy_sequence, light_name, light_sequence, h_scale, output
             # Populate the output graphs!
             # Only if being run for the web server
             if web:
-                from theraprof.Plotters.PSH_D3_Template import psh_graph
-                from theraprof.Plotters.CDRLen_D3_Template import cdr_graph
-                from theraprof.Plotters.PPC_D3_Template import ppc_graph
-                from theraprof.Plotters.PNC_D3_Template import pnc_graph
-                from theraprof.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
+                from tap_developability.Plotters.PSH_D3_Template import psh_graph
+                from tap_developability.Plotters.CDRLen_D3_Template import cdr_graph
+                from tap_developability.Plotters.PPC_D3_Template import ppc_graph
+                from tap_developability.Plotters.PNC_D3_Template import pnc_graph
+                from tap_developability.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
             
                 flag2hex = { "red": "#FF0000", "amber": "#FFA500", "green": "#5CBE67" }
             
@@ -374,7 +339,9 @@ def tap_protocol_model_mode(model_path,h_scale,output,web,verbose):  #user suppl
 ####################################################################################################
 ####################################################################################################
 
-if __name__ == "__main__":
+def main():
+
+    print(header)
 
     # Set up argument parser
     parser = argparse.ArgumentParser(description="TAP Required Arguments")
@@ -399,7 +366,7 @@ if __name__ == "__main__":
     verbose = args.verbose
     ncores = int(args.ncores)
     start = time.time()
-    
+
     # Make output directory if it doesn't already exist
     if os.path.exists(output) is False:
         os.makedirs(output)
@@ -436,14 +403,14 @@ if __name__ == "__main__":
         light_name,light_chain = (name+"_L",split_seq[1].upper())
         print("You have chosen the single sequence option.\nSequence name is: "+name+"\nHeavy chain is: "+str(heavy_chain)+"\nLight chain is: "+str(light_chain))
         print(linedivide)
-        
+    
         sequences[name] = {"heavy_name": heavy_name,
                            "heavy_chain": heavy_chain,
                            "light_name": light_name,
                            "light_chain": light_chain}
 
-        results_dict = {name: main(heavy_name,heavy_chain,light_name,light_chain,h_scale,output,web,verbose)}
-        
+        results_dict = {name: profile_sequence(heavy_name,heavy_chain,light_name,light_chain,h_scale,output,web,verbose)}
+    
         with open("TAP_Results_SingleSeqEntry_"+name+".json","w") as fo:
             json.dump(results_dict,fo)
 
@@ -451,7 +418,7 @@ if __name__ == "__main__":
     elif args.file:
         results_dict = {}
         print("You have chosen to supply your sequences in a FASTA file.")
-        
+    
         file_dest = args.file
         try:
             for line in SeqIO.parse(file_dest,"fasta"):
@@ -463,45 +430,45 @@ if __name__ == "__main__":
 
                 heavy_name,heavy_chain = (line.id+"_H",split_seq[0])
                 light_name,light_chain = (line.id+"_L",split_seq[1])
-                
+            
                 sequences[line.id] = {"heavy_name": heavy_name,
                                       "heavy_chain": heavy_chain,
                                       "light_name": light_name,
                                       "light_chain": light_chain}
-                                      
+                                  
             print("The fasta file provided contains %d sequences." %(len(sequences)))
             print("TAP will use %d core(s)." %(ncores))
             print(linedivide)
         except:
             sys.exit("Error: please ensure you have supplied your sequences in fasta format.")
-            
+        
         if ncores <= 1:
             for seqid in sequences:
                 heavy_name = sequences[seqid]["heavy_name"]
                 heavy_chain = sequences[seqid]["heavy_chain"]
                 light_name = sequences[seqid]["light_name"]
                 light_chain = sequences[seqid]["light_chain"]
-                results_dict[seqid] = main(heavy_name,heavy_chain,light_name,light_chain,h_scale,output,web,verbose)
+                results_dict[seqid] = profile_sequence(heavy_name,heavy_chain,light_name,light_chain,h_scale,output,web,verbose)
         else:
             job_params = {}
             for seqid in sequences:
                 job_params[seqid] = [sequences[seqid]["heavy_name"], sequences[seqid]["heavy_chain"], sequences[seqid]["light_name"], sequences[seqid]["light_chain"], h_scale, output, web, verbose]
             pool = mp.Pool(ncores)
-            j_list  = [ pool.apply_async( main, args = (blah) ) for blah in list(job_params.values()) ]
+            j_list  = [ pool.apply_async( profile_sequence, args = (blah) ) for blah in list(job_params.values()) ]
             mp_results = [ j.get() for j in j_list ]
-            
+        
             results_dict = {}
             for r in mp_results:
                 if r:
                     results_dict[r['name']] = r
-        
+    
         with open("TAP_Results_Multientry.json","w") as fo:
                 json.dump(results_dict,fo)
 
     elif args.model_folder:
         results_dict = {}
         print("You are running TAP on a set of precomputed Models.")
-    
+
         job_params = {}
 
         for pdb in glob.glob(args.model_folder+"/*pdb"):
@@ -532,7 +499,7 @@ if __name__ == "__main__":
     elapsed = (time.time() - start)
     print(linedivide)
     print("TAP is Complete! It took %.2fs running on %d core(s).\n" %(elapsed, ncores))
-        
+    
     # Print results summary
     if args.sequence or args.file:
         for seqid in sequences:
@@ -547,6 +514,9 @@ if __name__ == "__main__":
                 print()
             else:
                 print("TAP crashed on sequence %s\n" %(seqid))
-        
+    
         print(linedivide)
 
+
+if __name__ == "__main__":
+    main()

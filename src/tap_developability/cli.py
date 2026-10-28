@@ -20,6 +20,8 @@ from tap_developability.Plotters.CDRLen_D3_Template import cdr_graph
 from tap_developability.Plotters.PPC_D3_Template import ppc_graph
 from tap_developability.Plotters.PNC_D3_Template import pnc_graph
 from tap_developability.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
+from tap_developability.Plotters import set_threshold_lines
+from tap_developability.thresholds import assign_flag  # noqa: F401 (re-exported)
 from tap_developability.structure.pdb_remove_hydrogens import pdb_remove_hydrogens
 from tap_developability.structure.process_pdb import get_modelling_details
 from antibody_utils.structure import Fv, read_structure
@@ -44,60 +46,6 @@ Raybould, M.I.J., Marks, C., Krawczyk, K., Taddese, B., Nowak, J., Lewis, A.P., 
 Example usage: TAP -s QVKLQESGAELARPGASVKLSCKASGYTFTNYWMQWVKQRPGQGLDWIGAIYPGDGNTRYTHKFKGKATLTADKSSSTAYMQLSSLASEDSGVYYCARGEGNYAWFAYWGQGTTVTVSS/DIELTQSPASLSASVGETVTITCQASENIYSYLAWHQQKQGKSPQLLVYNAKTLAGGVSSRFSGSGSGTHFSLKIKSLQPEDFGIYYCQHHYGILPTFGGGTKLEIK --output TAP_example_output
 """ + linedivide
 
-####################################################################################################
-# UPDATE FLAG VALUES HERE    
-# Function to assign a flag colour based on the value of a TAP metric
-def assign_flag(metric, value):
-    
-    # Total CDR Length (L)
-    if metric == "L":
-        if   value <  37 or  value >  63:
-            return "red"
-        elif value >= 37 and value <= 43:
-            return "amber"
-        elif value >= 55 and value <= 63:
-            return "amber"
-        else:
-            return "green"
-            
-    # Patches of surface hydrophobicity (PSH)
-    elif metric == "PSH":
-        if   value <  95.68 or  value >  211.99:
-            return "red"
-        elif value >= 95.68 and value <= 110.58:
-            return "amber"
-        elif value >= 168.23 and value <= 211.99:
-            return "amber"
-        else:
-            return "green"
-
-    # Patches of positive charge (PPC)
-    elif metric == "PPC":
-        if   value > 2.81:
-            return "red"
-        elif value >= 1.13 and value <= 2.81:
-            return "amber"
-        else:
-            return "green"
-            
-    # Patches of negative charge (PNC)
-    elif metric == "PNC":
-        if   value > 3.853:
-            return "red"
-        elif value >= 1.538 and value <= 3.853:
-            return "amber"
-        else:
-            return "green"
-            
-    # Structural Fv Charge Symmetry Parameter (SFvCSP)
-    elif metric == "SFvCSP":
-        if   value < -20.0:
-            return "red"
-        elif value >= -5.8 and value <= -20.0:
-            return "amber"
-        else:
-            return "green"
-            
 ####################################################################################################
 
 # Main function that runs TAP on a sequence
@@ -247,9 +195,10 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                 from tap_developability.Plotters.PNC_D3_Template import pnc_graph
                 from tap_developability.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
             
-                flag2hex = { "red": "#FF0000", "amber": "#FFA500", "green": "#5CBE67" }
+                flag2hex = { "red": "#FF0000", "amber": "#FFA500", "green": "#5CBE67", "grey": "#808080" }
             
                 #PSH GRAPH
+                set_threshold_lines(psh_graph, "PSH")
                 psh_graph['data']['data01'][0][5] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Hydrophob_CDR']
                 psh_graph['data']['data01'][1][5] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Hydrophob_CDR']
                 psh_graph['axes'][0]['lines'][4]['color'] = flag2hex[fv_tap_dictionary['Flags']['PSH']]       
@@ -258,6 +207,7 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                     json.dump(psh_graph,fo4)
 
                 #CDR GRAPH
+                set_threshold_lines(cdr_graph, "L")
                 cdr_graph['data']['data01'][0][5] = fv_tap_dictionary['Total CDR Length']        #was 3 before lower bound too
                 cdr_graph['data']['data01'][1][5] = fv_tap_dictionary['Total CDR Length']
                 cdr_graph['axes'][0]['lines'][4]['color'] = flag2hex[fv_tap_dictionary['Flags']['L']]
@@ -266,6 +216,7 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                     json.dump(cdr_graph,fo4)
 
                 #PPC GRAPH
+                set_threshold_lines(ppc_graph, "PPC")
                 ppc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Pos_Charge_CDR']
                 ppc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Pos_Charge_CDR']
                 ppc_graph['axes'][0]['lines'][2]['color'] = flag2hex[fv_tap_dictionary['Flags']['PPC']]
@@ -274,6 +225,7 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                     json.dump(ppc_graph,fo4)
 
                 #PNC GRAPH
+                set_threshold_lines(pnc_graph, "PNC")
                 pnc_graph['data']['data01'][0][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Neg_Charge_CDR']
                 pnc_graph['data']['data01'][1][3] = fv_tap_dictionary['Hydrophobicity and Charge'][h_scale]['Patch_Neg_Charge_CDR']
                 pnc_graph['axes'][0]['lines'][2]['color'] = flag2hex[fv_tap_dictionary['Flags']['PNC']]
@@ -282,6 +234,7 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
                     json.dump(pnc_graph,fo4)
 
                 #SFvCSP GRAPH
+                set_threshold_lines(SFvCSP_graph, "SFvCSP")
                 SFvCSP_graph['data']['data01'][0][3] = SFvCSP
                 SFvCSP_graph['data']['data01'][1][3] = SFvCSP
                 SFvCSP_graph['axes'][0]['lines'][2]['color'] = flag2hex[fv_tap_dictionary['Flags']['SFvCSP']]       

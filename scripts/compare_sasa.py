@@ -112,7 +112,7 @@ def compare_residues(models):
 
 
 def report(name, reference, new):
-    from tap_developability.cli import assign_flag
+    from tap_developability.thresholds import assign_flag
 
     models = sorted(set(reference) & set(new))
     missing = sorted(set(reference) ^ set(new))

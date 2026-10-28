@@ -18,15 +18,13 @@ authors = [
 # `anarci` package on PyPI is not an official release, so ANARCI must come from
 # Bioconda: install TAP with Conda (see README.md), or use `environment.yml`.
 dependencies = [
+  "antibody-utils>=0.1.1",
   "biopython>=1.83",
   "ImmuneBuilder>=1.2",
   "numpy",
   "openmm",
   "pdbfixer",
   "scipy",
-  # ABDB lives in the private oxpig/SAbDab repository, and is due to be
-  # replaced by antibody-utils.
-  "ABDB @ git+https://github.com/oxpig/SAbDab",
 ]
 
 [project.urls]

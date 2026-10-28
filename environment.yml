@@ -17,6 +17,7 @@ dependencies:
   - anarci=2024.05.21
   - biopython=1.88
   - dssp=4.6.1
+  - gemmi=0.7.5
   - hmmer=3.4
   - immunebuilder=1.2
   - numpy=2.5.3
@@ -28,3 +29,7 @@ dependencies:
   - pip=26.2.1
   - pytest=9.1.1
   - ruff=0.16.9
+  - pip:
+      # Not yet on conda-forge.  Its dependencies, gemmi and numpy, come from
+      # Conda above.
+      - antibody-utils==0.1.1

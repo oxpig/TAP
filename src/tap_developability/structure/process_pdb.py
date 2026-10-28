@@ -4,11 +4,10 @@ import anarci
 import numpy as np
 from Bio.PDB import PDBParser
 from Bio.SeqUtils import seq1
-from ABDB.AB_Utils.sequence_liabilities import get_liabilities
-from ABDB.AB_Utils.region_definitions import annotate_regions
+from antibody_utils.numbering import Position
+from antibody_utils.regions import annotate_regions
 from ImmuneBuilder.sequence_checks import number_sequences
-
-available_schemes = ["imgt", "chothia", "kabat", "martin"]
+from .sequence_liabilities import get_liabilities
 
 def get_sequences_from_pdb(input_pdb):
     # Run parser
@@ -26,42 +25,24 @@ def get_sequences_from_pdb(input_pdb):
 
     return model_sequences
 
-def get_liabilities_from_pdb(input_pdb, scheme="imgt", save=False, restrict_species=True):
+def get_liabilities_from_pdb(input_pdb, scheme="imgt", save=False):
     """
-    Get numberings for any or all available schemes
+    Get the sequence liabilities of the heavy and light chains of an input PDB
     """
-    schemes_list = available_schemes if scheme == "all" else [scheme]
-    
-    liabilities = {}
-    for scheme in schemes_list:
-        # Define output filepaths
-        output_dir = os.path.dirname(input_pdb)
-        output_filename = ''.join([os.path.basename(input_pdb).split('.')[0],'_',scheme, '.pdb'])
-        output_structure_file = os.path.join(output_dir, output_filename)
+    if scheme != "imgt":
+        raise ValueError("Sequence liabilities are only found in IMGT numbering")
 
-        # Run parser
-        parser = PDBParser(QUIET=True)
-        structure = parser.get_structure('struct', input_pdb)    
+    output_dir = os.path.dirname(input_pdb)
+    model_sequences = get_sequences_from_pdb(input_pdb)
 
-        # Iterate each model, chain, and residue
-        # Extract chain sequences 
+    # Extract liabilities for extracted sequences
+    heavy_sequence, light_sequence = model_sequences[0][1], model_sequences[1][1]
+    liabilities, n_liabilities = get_liabilities(heavy_sequence,
+                                                 light_sequence,
+                                                 save=save,
+                                                 outfile= os.path.join(output_dir,"sequence_liabilities.csv"))
 
-        model_sequences = []
-        for model in structure:
-            for chain in model:
-                sequence = [seq1(residue.resname) for residue in chain]
-                model_sequences.append((chain.id, ''.join(sequence)))
-
-        # Extract liabilities for extracted sequences
-        heavy_sequence, light_sequence = model_sequences[0][1], model_sequences[1][1]
-        liabilities[scheme], n_liabilities = get_liabilities(heavy_sequence,
-                                                             light_sequence,
-                                                             scheme=scheme,
-                                                             save=save,
-                                                             outfile= os.path.join(output_dir,"sequence_liabilities.csv"),
-                                                             restrict_species=restrict_species)
-    
-    return liabilities, n_liabilities
+    return {scheme: liabilities}, n_liabilities
 
 def get_bfactors_from_pdb(input_pdb):
     """
@@ -87,11 +68,11 @@ def get_range( residues, chain, scheme, definition):
     """
     Get the indices which correspond to CDRs for a particular definition.
     """
-    regions = annotate_regions(residues, chain, numbering_scheme=scheme, definition=definition)       
+    regions = annotate_regions([(Position(*position), aa) for position, aa in residues], chain, scheme=scheme, definition=definition)
     ranges = []
     framework, cdr = True, False
     for i in range( len(residues) ):
-        reg = regions[i][2]
+        reg = regions[i][2] or ""   # None beyond the variable domain
         if "cdr" in reg and framework:
             ranges.append(i)
             framework, cdr = False, True
@@ -260,7 +241,7 @@ def get_modelling_details(input_pdb, type="", scheme="imgt", save=False):
                          'prediction_scores': pdb_bfactors}
 
     if type == "antibody":
-        pdb_liabilities, n_liabilities = get_liabilities_from_pdb(input_pdb, scheme=scheme, save=True, restrict_species=True)
+        pdb_liabilities, n_liabilities = get_liabilities_from_pdb(input_pdb, scheme=scheme, save=True)
         heavy_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['H']]  
         light_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['L']]
         pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='all')

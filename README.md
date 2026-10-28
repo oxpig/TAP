@@ -49,7 +49,7 @@ pip install --no-deps .
 **Requirements**
 
 - [ANARCI](https://github.com/oxpig/ANARCI)
-- [SAbDab](https://github.com/oxpig/SAbDab)
+- [antibody-utils](https://github.com/oxpig/antibody-utils)
 - [PEARS](https://github.com/oxpig/PEARS)
 - [ABlooper](https://github.com/oxpig/ABlooper)
 - [ABodyBuilder2](https://github.com/oxpig/ImmuneBuilder)

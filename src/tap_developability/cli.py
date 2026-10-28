@@ -22,7 +22,7 @@ from tap_developability.Plotters.PNC_D3_Template import pnc_graph
 from tap_developability.Plotters.SFvCSP_D3_Template import sfvcsp_graph as SFvCSP_graph
 from tap_developability.structure.pdb_remove_hydrogens import pdb_remove_hydrogens
 from tap_developability.structure.process_pdb import get_modelling_details
-from ABDB.AbPDB import AntibodyParser
+from antibody_utils.structure import Fv, read_structure
 from Bio import SeqIO
 import pickle as pickle
 import subprocess,time,re,argparse,json,os,sys,shutil
@@ -297,27 +297,22 @@ def profile_sequence(heavy_name, heavy_sequence, light_name, light_sequence, h_s
 
 def tap_protocol_model_mode(model_path,h_scale,output,web,verbose):  #user supplies the directory where all the models sit
 
+    # Models must be numbered in IMGT, with heavy chain H and light chain L, as
+    # ABodyBuilder2 writes them.
     model_name = model_path.split('/')[-1][:-4]
     full_model_root = "/".join(os.path.abspath(model_path).split('/')[0:-1])
 
-    p = AntibodyParser(QUIET=True)
-    p.set_numbering_scheme('imgt'); p.set_region_definition('imgt')
-
     try:
-        s = p.get_antibody_structure(model_path[:-4],model_path)
-        # Additional argument for modified ABDB version
-        #s = p.get_antibody_structure(model_path[:-4],model_path,allowed_species=["human","mouse"])
-        
-
-        fab = s[0]["HL"]
+        s = read_structure(model_path, "imgt", chains={"H": "H", "L": "L"})
+        fv = Fv(s["H"], s["L"])
 
         tot = 0
 
-        for cdr in fab.get_CDRs():
-            for res in cdr.get_residues():
-                tot += 1
+        for region, residues in fv.region_residues("imgt").items():
+            if region.is_cdr:
+                tot += len(residues)
 
-        s.save(full_model_root+"/Final_Models/"+model_name+".pdb")
+        shutil.copy(model_path, full_model_root+"/Final_Models/"+model_name+".pdb")
 
         #Calculate charge/hydrophobicity properties
         hydrophob_and_charge_dict = hydrophob_and_charge_calc(h_scale, 7.4, model_path, full_model_root+"/tmp/"+model_name+"_hydrophobicity_and_charge_dict.pkl", "IG", "imgt", output, verbose=verbose)

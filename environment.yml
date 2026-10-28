@@ -18,6 +18,7 @@ dependencies:
   - anarcii=2.0.8
   - biopython=1.88
   - dssp=4.6.1
+  - freesasa=2.2.1
   - gemmi=0.7.5
   - hmmer=3.4
   - immunebuilder=1.2

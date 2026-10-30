@@ -1,0 +1,297 @@
+import os
+import json
+import anarci
+import numpy as np
+from Bio.PDB import PDBParser
+from Bio.SeqUtils import seq1
+from antibody_utils.numbering import Position
+from antibody_utils.regions import annotate_regions
+from ImmuneBuilder.sequence_checks import number_sequences
+from .sequence_liabilities import get_liabilities
+
+def get_sequences_from_pdb(input_pdb):
+    # Run parser
+    parser = PDBParser(QUIET=True)
+    structure = parser.get_structure('struct', input_pdb)    
+
+    # iterate each model, chain, and residue
+    # printing out the sequence for each chain
+
+    model_sequences = []
+    for model in structure:
+        for chain in model:
+            sequence = [seq1(residue.resname) for residue in chain]
+            model_sequences.append((chain.id, ''.join(sequence)))
+
+    return model_sequences
+
+def get_liabilities_from_pdb(input_pdb, scheme="imgt", save=False):
+    """
+    Get the sequence liabilities of the heavy and light chains of an input PDB
+    """
+    if scheme != "imgt":
+        raise ValueError("Sequence liabilities are only found in IMGT numbering")
+
+    output_dir = os.path.dirname(input_pdb)
+    model_sequences = get_sequences_from_pdb(input_pdb)
+
+    # Extract liabilities for extracted sequences
+    heavy_sequence, light_sequence = model_sequences[0][1], model_sequences[1][1]
+    liabilities, n_liabilities = get_liabilities(heavy_sequence,
+                                                 light_sequence,
+                                                 save=save,
+                                                 outfile= os.path.join(output_dir,"sequence_liabilities.csv"))
+
+    return {scheme: liabilities}, n_liabilities
+
+def get_bfactors_from_pdb(input_pdb):
+    """
+    Extract B-factor values per residue for given input PDB
+    """
+    # Run parser
+    parser = PDBParser(QUIET=True)
+    structure = parser.get_structure('struct', input_pdb)    
+
+    # Iterate each model, chain, and residue
+    # Extract chain sequences 
+    bfactors = {}
+    for model in structure:
+        for chain in model:
+            bfactors[chain.id] = []
+            for residue in chain:
+                resnum, resname, bfactor = (residue.get_id(), seq1(residue.get_resname()), list(residue)[0].get_bfactor())
+                bfactors[chain.id].append((resnum, resname, bfactor))
+
+    return bfactors
+
+def get_range( residues, chain, scheme, definition):
+    """
+    Get the indices which correspond to CDRs for a particular definition.
+    """
+    regions = annotate_regions([(Position(*position), aa) for position, aa in residues], chain, scheme=scheme, definition=definition)
+    ranges = []
+    framework, cdr = True, False
+    for i in range( len(residues) ):
+        reg = regions[i][2] or ""   # None beyond the variable domain
+        if "cdr" in reg and framework:
+            ranges.append(i)
+            framework, cdr = False, True
+        elif "fw" in reg and cdr:
+            ranges.append(i-1)
+            framework, cdr = True, False
+
+    return ranges
+
+def get_cdr_ranges_from_pdb(input_pdb, type = "", scheme = "imgt", definition="imgt"):
+    """
+    Get CDR index ranges corresponding to a particular defintion given an input PDB
+    """
+    sequences = dict(get_sequences_from_pdb(input_pdb))
+
+    cdr_ranges = {}
+    if type == "antibody":
+        available_definitions = ["kabat", "chothia", "imgt", "north", "contact"]
+        definitions_list = available_definitions if definition == "all" else [definition]
+        
+        numberings = number_sequences(sequences, scheme=scheme)
+        heavy_numbering = numberings['H']
+        light_numbering = numberings['L']
+        for definition in definitions_list:
+            cdr_ranges[f"{definition}_CDRH_ranges"] = get_range(heavy_numbering, chain="H", scheme=scheme, definition=definition)
+            cdr_ranges[f"{definition}_CDRL_ranges"] = get_range(light_numbering, chain="L", scheme=scheme, definition=definition)
+
+    elif type == "nanobody":
+        available_definitions = ["kabat", "chothia", "imgt", "north", "contact"]
+        definitions_list = available_definitions if definition == "all" else [definition]
+        
+        numberings = number_sequences(sequences, scheme=scheme)
+        heavy_numbering = numberings['H']
+        for definition in definitions_list:
+            cdr_ranges[f"{definition}_CDRH_ranges"] = get_range(heavy_numbering, chain="H", scheme=scheme, definition=definition)
+
+    elif type == "tcr":
+        numberings = number_sequences(sequences, scheme=scheme)
+        beta_numbering = numberings['B']
+        alpha_numbering = numberings['A']
+        cdr_ranges[f"{definition}_CDRB_ranges"] = get_range(beta_numbering, chain="H", scheme=scheme, definition="imgt")
+        cdr_ranges[f"{definition}_CDRA_ranges"] = get_range(alpha_numbering, chain="H", scheme=scheme, definition="imgt")
+
+    else:
+        print("ERROR: Not a valid model 'type'. Options are: 'antibody', 'nanobody', 'tcr'")
+
+    return cdr_ranges
+
+def run_dssp(structurefile, type=''):
+    """
+    Run dssp on the structurefile. This will calculate the solvent exposure and the phi/psi angles etc.
+    Requires DSSP to be in the path.
+    @param structurefile: The file to calculate the surface area with on
+    @return: A dictionary containing H and L as keys and a list of residue identifiers and dictionaries containing the properties of each residue.
+    """
+
+    import warnings
+
+    from Bio.PDB.DSSP import DSSP
+    from Bio.PDB.PDBParser import PDBParser
+
+    def dssp(model, structurefile):
+        # DSSP 4 tries to read its input as mmCIF before falling back to PDB,
+        # and reports the failed attempt on stderr, which Biopython raises as a
+        # warning.
+        with warnings.catch_warnings():
+            warnings.filterwarnings(
+                "ignore", message=".*does not seem to be an mmCIF file"
+            )
+            return DSSP(model, structurefile)
+
+    if type == 'tcr':
+        dssp_properties = {"B":[], "A":[]}
+        # Parse the model to get a structure object
+        s = PDBParser(QUIET=True).get_structure("model", structurefile)
+
+        # Run DSSP on the model to annotate residues
+        try:
+            _ = dssp( s[0], structurefile) 
+        except OSError: 
+            # dssp is not installed so cannot be run.
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
+
+    else:
+        dssp_properties = {"H":[], "L":[]}
+
+        # Parse the model to get a structure object
+        s = PDBParser(QUIET=True).get_structure("model", structurefile)
+
+        # Run DSSP on the model to annotate residues
+        try:
+            _ = dssp( s[0], structurefile) 
+        except OSError: 
+            # dssp is not installed so cannot be run.
+            return {"dssp_properties": dssp_properties, "annotation_file": None, "dssp_message": "DSSP is not in the path"}
+
+    # These are not required as Biopython kindly implements it for us :)
+    # Standard solvent accessibilities for residues taken from the reference:
+    # C. Chothia, The Nature of the Accessible and Buried Surfaces in Proteins, J. Mol. Biol., 105(1975)1-14. 
+#    standards={'CYS': 135, 'ASP': 150, 'SER': 115, 'ASN': 160, 'GLN': 180, 'LYS': 200,
+#     'THR': 140, 'PRO': 145, 'HIS': 195, 'PHE': 210, 'ALA': 115, 'GLY': 75, 'ILE': 175,
+#     'LEU': 170, 'ARG': 225, 'TRP': 255, 'VAL': 155, 'GLU': 190, 'TYR': 230, 'MET': 185}
+
+
+    # Populate a dictionary of properties from dssp. These are stored in the xtra dictionary in the residue object.
+    # They loop like:
+#    {'PSI_DSSP': 142.5, 'EXP_DSSP_ASA': 88, 'EXP_DSSP_RASA': 0.44, 'SS_DSSP': 'E', 'PHI_DSSP': -148.40}
+
+    outputfile = os.path.splitext( structurefile )[0]+"_annotations.csv"
+    message=""
+    with open(outputfile , 'w' ) as fout:
+        print(",".join(["Chain","Index","Insertion","Amino Acid","Absolute Surface Area",
+                                   "Relative Surface Area","Secondary Structure","Phi angle","Psi angle"]), file=fout)
+        for chain in s[0]:
+            for r in chain:
+                if r.id[0] !="W":
+                    dssp_properties[chain.id].append( [ r.id[1:], r.resname, r.xtra ] )
+                    try:
+                        print(",".join( [ chain.id, str(r.id[1]), r.id[2], seq1(r.get_resname()), "%.2f"%r.xtra['EXP_DSSP_ASA'], "%.2f"%r.xtra['EXP_DSSP_RASA'],
+                                r.xtra['SS_DSSP'],"%.2f"%r.xtra['PHI_DSSP'],"%.2f"%r.xtra['PSI_DSSP'] ]), file=fout)
+                    except KeyError:
+                        print(",".join([chain.id, str(r.id[1]),r.id[2],"-","-","-","-","-","-"]), file=fout)
+                        message = "DSSP annotations could not be calculated for at least one residue"
+
+    return {"dssp_properties": dssp_properties, "annotation_file": outputfile, "dssp_message": message}
+
+def get_bfactors_from_pdb_per_region(input_pdb, type= '', scheme='imgt', definition='imgt'):
+    
+    pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition=definition)
+    pdb_bfactors = get_bfactors_from_pdb(input_pdb)
+
+    chain_regions_names = {}
+    chain_regions_indices = {}
+    for chain in pdb_bfactors:
+        first_indx, last_indx = pdb_bfactors[chain][0][0][1], pdb_bfactors[chain][-1][0][1]
+        chain_regions_names[chain] = [f'fw{chain.lower()}1',
+                                      f'cdr{chain.lower()}1', 
+                                      f'fw{chain.lower()}2',
+                                      f'cdr{chain.lower()}2',
+                                      f'fw{chain.lower()}3',
+                                      f'cdr{chain.lower()}3',
+                                      f'fw{chain.lower()}4']
+        x = pdb_cdr_ranges[f'imgt_CDR{chain}_ranges']
+        chain_regions_indices[chain] = list(zip([first_indx]+x, x+[last_indx]))
+
+    bfactors_per_region = {}
+    for chain in chain_regions_indices:
+        for i in range(len(chain_regions_indices[chain])):
+            bfactor_values = [x[-1] for x in pdb_bfactors[chain] if x[0][1] in range(*chain_regions_indices[chain][i])]
+            prediction_score_mean = np.mean(bfactor_values)
+            prediction_score_std = np.std(bfactor_values)
+            bfactors_per_region[chain_regions_names[chain][i]] = [list(chain_regions_indices[chain][i]), prediction_score_mean, prediction_score_std]
+
+    return bfactors_per_region
+
+def get_modelling_details(input_pdb, type="", scheme="imgt", save=False):
+    """
+    Compile a modelling_details dict from an input PDB. This can be saved into JSON file
+    """
+    pdb_sequences = dict(get_sequences_from_pdb(input_pdb))
+    pdb_numberings = number_sequences(pdb_sequences, scheme=scheme)
+    pdb_bfactors = get_bfactors_from_pdb(input_pdb)
+
+    modelling_details = {'scheme': scheme,
+                         'sequences': pdb_sequences,
+                         'prediction_scores': pdb_bfactors}
+
+    if type == "antibody":
+        pdb_liabilities, n_liabilities = get_liabilities_from_pdb(input_pdb, scheme=scheme, save=True)
+        heavy_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['H']]  
+        light_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['L']]
+        pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='all')
+        pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='antibody')
+        pdb_dssp_output = run_dssp(input_pdb)
+
+        modelling_details.update({'heavy_numbering': heavy_numbering, 
+                                  'light_numbering': light_numbering,
+                                  'sequence_liabilities': pdb_liabilities[scheme],
+                                  'n_possible_seq_liabilities': n_liabilities})
+
+    elif type == "nanobody":
+        heavy_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['H']]
+        pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='all')
+        pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='nanobody')
+        pdb_dssp_output = run_dssp(input_pdb)
+
+        modelling_details.update({'heavy_numbering': heavy_numbering})
+
+    elif type == "tcr":
+        beta_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['B']]
+        alpha_numbering = [''.join(map(str,x[0])) for x in pdb_numberings['A']]
+        pdb_cdr_ranges = get_cdr_ranges_from_pdb(input_pdb, type=type, scheme=scheme, definition='imgt')
+        pdb_bfactors_per_region = get_bfactors_from_pdb_per_region(input_pdb, type='tcr')
+        pdb_dssp_output = run_dssp(input_pdb, type='tcr')
+
+        modelling_details.update({'beta_numbering': beta_numbering, 
+                                  'alpha_numbering': alpha_numbering})
+
+    else:
+        print("ERROR: Not a valid model 'type'. Options are: 'antibody', 'nanobody', 'tcr'")
+                              
+    modelling_details.update(pdb_cdr_ranges)
+    modelling_details.update(pdb_dssp_output)
+    modelling_details.update({'prediction_scores_per_region': pdb_bfactors_per_region})
+
+    if save:
+        output_dir = os.path.dirname(input_pdb)
+
+        # Save ANARCI numbering
+        allowed_species = ['human', 'mouse']
+        anarci.anarci(list(pdb_sequences.items()),
+                      scheme=scheme, output=True,
+                      outfile=os.path.join(output_dir,"numbering.txt"),
+                      allowed_species=allowed_species)
+
+        # Define output filepaths
+        output_json = os.path.join(output_dir, 'modelling_details.jsonp')
+
+        with open(output_json,'w') as fp:
+            json.dump(modelling_details, fp)
+
+    return modelling_details

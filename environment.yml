@@ -22,16 +22,16 @@ dependencies:
   - gemmi=0.7.5
   - hmmer=3.4
   - immunebuilder=1.2
-  - numpy=2.5.3
+  - numpy=2.5.5
   - openmm=8.6.1
   - pdbfixer=1.12
-  - pytorch=2.13.0
+  - pytorch=2.14.1
   - scipy=1.18.1
   # Development tools
   - pip=26.2.1
-  - pytest=9.1.1
-  - ruff=0.16.9
+  - pytest=9.2.0
+  - ruff=0.17.5
   - pip:
       # Not yet on conda-forge.  Its dependencies, including ANARCII for its
       # `numbering` extra, come from Conda above.
-      - antibody-utils==0.1.1
+      - antibody-utils==0.1.2

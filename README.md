@@ -138,35 +138,8 @@ The thresholds were calibrated with the Kyte & Doolittle hydrophobicity scale,
 which is the default (`--hscale 0`).  For more options and information, run
 `TAP --help`.
 
-## Development
+## Contributing
 
-To set up a development environment with Conda (or Mamba/Micromamba), in the
-repository:
-
-```bash
-conda env create -f environment.yml
-conda activate tap
-pip install --no-deps --editable .
-```
-
-Run the tests with `pytest`.  The slow end-to-end test, which models an
-antibody with ABodyBuilder2, is skipped unless you run `pytest --runslow`.  Lint
-with `ruff check`, and install the pre-commit hooks with
-`uvx pre-commit install`.
-
-`scripts/compare_sasa.py` compares the surface metrics for a directory of models
-with those of another version of TAP, such as one from before `psa` was replaced
-with FreeSASA.
-
-### Releasing
-
-Bump the version, which commits the change and makes a signed tag, then push
-it:
-
-```bash
-uvx bump-my-version bump patch  # Or minor, or major.
-git push --follow-tags
-```
-
-For each version tag, GitHub Actions runs the tests and makes a GitHub release
-with a signed source distribution.  The Bioconda bot then updates the recipe.
+To set up a development environment, run the tests or make a release, see
+[`CONTRIBUTING.md`](CONTRIBUTING.md).  Changes are recorded in
+[`CHANGELOG.md`](CHANGELOG.md).

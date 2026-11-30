@@ -11,7 +11,9 @@ updates:
       conda-dependencies:
         patterns: ["*"]
     # Dependabot doesn't solve the Conda environment, so it would propose new
-    # Python minor versions that other packages (e.g. FreeSASA) don't support.
+    # Python minor versions that other packages don't support yet (FreeSASA
+    # and gemmi had no Python 3.15 builds in November 2026).  `tests.yaml`
+    # tests the newest Python that they do support.
     ignore:
       - dependency-name: "python"
         update-types: ["version-update:semver-minor"]

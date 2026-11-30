@@ -21,6 +21,12 @@
 
 # The Therapeutic Antibody Profiler
 
+[![Tests](https://github.com/oxpig/TAP/actions/workflows/tests.yaml/badge.svg)](https://github.com/oxpig/TAP/actions/workflows/tests.yaml)
+[![pre-commit.ci status](https://results.pre-commit.ci/badge/github/oxpig/TAP/master.svg)](https://results.pre-commit.ci/latest/github/oxpig/TAP/master)
+[![PyPI](https://img.shields.io/pypi/v/tap-developability)](https://pypi.org/project/tap-developability/)
+[![Bioconda](https://img.shields.io/conda/vn/bioconda/tap-developability)](https://anaconda.org/bioconda/tap-developability)
+[![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENCE)
+
 </div>
 
 ## About
@@ -85,7 +91,8 @@ TAP is also available as a web application, as part of
 
 ## Installation
 
-TAP is distributed through [Bioconda](https://bioconda.github.io/):
+TAP is distributed through [Bioconda](https://bioconda.github.io/), which is
+the recommended way to install it:
 
 ```bash
 conda install -c conda-forge -c bioconda tap-developability
@@ -95,6 +102,16 @@ TAP depends on [ANARCI](https://github.com/oxpig/ANARCI) and HMMER from
 Bioconda, and on [ABodyBuilder2](https://github.com/oxpig/ImmuneBuilder),
 [antibody-utils](https://github.com/oxpig/antibody-utils) (which numbers
 sequences with [ANARCII](https://github.com/oxpig/ANARCII)), DSSP and FreeSASA.
+
+TAP is also on [PyPI](https://pypi.org/project/tap-developability/), but a
+PyPI install is incomplete: ANARCI and DSSP's `mkdssp` program aren't on PyPI.
+Install them with Conda first, then TAP with pip:
+
+```bash
+conda install -c conda-forge -c bioconda anarci "dssp>=4"
+pip install tap-developability
+```
+
 Do not install the `anarci` package from PyPI, which is not an official release.
 
 ABodyBuilder2 downloads its trained weights on first use.  Conda installs a

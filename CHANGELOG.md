@@ -11,6 +11,8 @@ All notable changes to TAP are recorded here.  The format follows
 - `CITATION.cff`, citing the PNAS 2019 paper, and `CONTRIBUTING.md`.
 - Releases are published to PyPI, as well as to GitHub, and are archived on
   Zenodo.
+- If ANARCI is missing, as it is after installing TAP from PyPI, the error says
+  how to install it from Bioconda.
 
 ## 2.0.0 (2026-10-30)
 

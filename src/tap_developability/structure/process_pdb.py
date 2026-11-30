@@ -1,6 +1,20 @@
 import os
 import json
-import anarci
+
+try:
+    import anarci
+except ModuleNotFoundError as error:
+    # Only if ANARCI itself is missing, not one of its own imports.
+    if error.name != "anarci":
+        raise
+    raise ModuleNotFoundError(
+        "TAP needs ANARCI, which is distributed through Bioconda, not PyPI.  "
+        "Install it with `conda install -c conda-forge -c bioconda anarci`.  "
+        "Don't install the `anarci` package from PyPI, which is not an official "
+        "release.",
+        name=error.name,
+    ) from error
+
 import numpy as np
 from Bio.PDB import PDBParser
 from Bio.SeqUtils import seq1

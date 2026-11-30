@@ -1,0 +1,83 @@
+cff-version: 1.2.0
+message: >-
+  If you use TAP in published work, please cite the paper below, and the
+  version of TAP that you used.
+title: "TAP: the Therapeutic Antibody Profiler"
+abstract: >-
+  The Therapeutic Antibody Profiler (TAP) flags antibody variable domains whose
+  properties are unusual among clinical-stage therapeutics.  It models a paired
+  heavy and light chain with ABodyBuilder2, and compares its total CDR length,
+  patches of surface hydrophobicity, positive and negative charge, and
+  structural Fv charge symmetry with their distributions across post-Phase-I
+  clinical-stage therapeutics.
+type: software
+authors:
+  - given-names: Matthew I. J.
+    family-names: Raybould
+    affiliation: University of Oxford
+  - given-names: Claire
+    family-names: Marks
+    affiliation: University of Oxford
+  - given-names: Konrad
+    family-names: Krawczyk
+    affiliation: University of Oxford
+  - given-names: Bruck
+    family-names: Taddese
+    affiliation: AstraZeneca
+  - given-names: Jaroslaw
+    family-names: Nowak
+    affiliation: University of Oxford
+  - given-names: Alan P.
+    family-names: Lewis
+    affiliation: GSK
+  - given-names: Alexander
+    family-names: Bujotzek
+    affiliation: Roche
+  - given-names: Jiye
+    family-names: Shi
+    affiliation: UCB
+  - given-names: Charlotte M.
+    family-names: Deane
+    affiliation: University of Oxford
+  - name: Oxford Protein Informatics Group
+    website: https://opig.stats.ox.ac.uk/
+repository-code: https://github.com/oxpig/TAP
+url: https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/sabpred/tap
+license: BSD-3-Clause
+keywords:
+  - antibody
+  - developability
+  - therapeutic antibodies
+  - structural bioinformatics
+  - bioinformatics
+version: 2.0.0
+date-released: 2026-10-30
+preferred-citation:
+  type: article
+  title: Five computational developability guidelines for therapeutic antibody profiling
+  authors:
+    - given-names: Matthew I. J.
+      family-names: Raybould
+    - given-names: Claire
+      family-names: Marks
+    - given-names: Konrad
+      family-names: Krawczyk
+    - given-names: Bruck
+      family-names: Taddese
+    - given-names: Jaroslaw
+      family-names: Nowak
+    - given-names: Alan P.
+      family-names: Lewis
+    - given-names: Alexander
+      family-names: Bujotzek
+    - given-names: Jiye
+      family-names: Shi
+    - given-names: Charlotte M.
+      family-names: Deane
+  journal: Proceedings of the National Academy of Sciences
+  volume: 116
+  issue: 10
+  start: 4025
+  end: 4030
+  year: 2019
+  doi: 10.1073/pnas.1810576116

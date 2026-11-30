@@ -10,6 +10,26 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
 license-files = ["LICENCE"]
+keywords = [
+  "antibody",
+  "developability",
+  "therapeutic antibodies",
+  "structural bioinformatics",
+  "bioinformatics",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
 authors = [
   { name = "Matthew I. J. Raybould", email = "opig@stats.ox.ac.uk" },
   { name = "Charlotte M. Deane", email = "opig@stats.ox.ac.uk" },
@@ -31,7 +51,11 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://opig.stats.ox.ac.uk/webapps/sabdab-sabpred/sabpred/tap"
+Documentation = "https://github.com/oxpig/TAP#readme"
 Repository = "https://github.com/oxpig/TAP"
+Issues = "https://github.com/oxpig/TAP/issues"
+Changelog = "https://github.com/oxpig/TAP/blob/master/CHANGELOG.md"
+Paper = "https://doi.org/10.1073/pnas.1810576116"
 
 [project.scripts]
 TAP = "tap_developability.cli:main"
@@ -67,3 +91,14 @@ commit_args = ""
 setup_hooks = []
 pre_commit_hooks = []
 post_commit_hooks = []
+
+[[tool.bumpversion.files]]
+filename = "CITATION.cff"
+search = "version: {current_version}"
+replace = "version: {new_version}"
+
+[[tool.bumpversion.files]]
+filename = "CITATION.cff"
+regex = true
+search = "date-released: \\d{{4}}-\\d{{2}}-\\d{{2}}"
+replace = "date-released: {now:%Y-%m-%d}"

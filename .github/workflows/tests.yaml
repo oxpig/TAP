@@ -153,8 +153,7 @@ jobs:
       - name: Check the distributions' metadata
         run: uvx twine check --strict dist/*
 
-  # The one check to require in branch protection.  pre-commit has its own
-  # workflow until the repository is public and uses pre-commit.ci.
+  # The one check to require in branch protection, with pre-commit.ci's.
   all-checks:
     name: All checks
     if: always()

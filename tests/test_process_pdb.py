@@ -1,3 +1,8 @@
+import importlib
+import sys
+
+import pytest
+
 from tap_developability.structure.process_pdb import get_modelling_details
 
 
@@ -26,3 +31,11 @@ def test_modelling_details(fv_model):
         "Asp isomerisation (DG DS DT DD DH)",
     ]
     assert (model.parent / "sequence_liabilities.csv").is_file()
+
+
+def test_missing_anarci(monkeypatch):
+    """Without ANARCI, as after a PyPI install, the error says where to get it."""
+    monkeypatch.setitem(sys.modules, "anarci", None)
+    monkeypatch.delitem(sys.modules, "tap_developability.structure.process_pdb")
+    with pytest.raises(ModuleNotFoundError, match="Bioconda, not PyPI"):
+        importlib.import_module("tap_developability.structure.process_pdb")

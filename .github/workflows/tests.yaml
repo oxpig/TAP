@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   pytest:
+    name: Tests (pinned environment)
     runs-on: ubuntu-latest
     # ABodyBuilder2 downloads its weights with no timeout, so a stalled
     # download would otherwise hang until GitHub's six-hour limit.
@@ -78,3 +79,93 @@ jobs:
         with:
           path: ${{ steps.weights.outputs.path }}/antibody_model_*
           key: abodybuilder2-weights-${{ steps.weights.outputs.version }}
+
+  # The oldest and newest supported Pythons, with the latest packages that Conda
+  # can solve for, rather than `environment.yml`'s pins.  The Bioconda recipe
+  # is tested on the oldest.  TAP is installed from a wheel, not in editable
+  # mode, so the tests also check that its data files are packaged.  Add Python
+  # 3.15 once FreeSASA (`freesasa-python`) and gemmi have conda-forge builds for
+  # it.
+  pytest-latest:
+    name: Tests (Python ${{ matrix.python }}, latest packages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: [ "3.11", "3.14" ]
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Drop the version pins, including the pip section's, and set Python's.
+      - name: Unpin the Conda environment
+        env:
+          PYTHON: ${{ matrix.python }}
+        run: >-
+          sed -E
+          -e 's/^( *- [A-Za-z0-9_.-]+)==?[0-9][^ ]*$/\1/'
+          -e "s/^  - python\$/  - python=$PYTHON/"
+          environment.yml > "$RUNNER_TEMP/environment.yml"
+          && cat "$RUNNER_TEMP/environment.yml"
+
+      - name: Set up Conda environment
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3.2.1
+        with:
+          environment-file: ${{ runner.temp }}/environment.yml
+          # Solve afresh each time, so that new releases are tested.
+          cache-downloads: true
+
+      - name: Install TAP
+        run: pip install --no-deps .
+
+      - name: Check dependencies
+        run: pip check
+
+      - name: Run the tests
+        run: pytest
+
+  build:
+    name: Build the distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+
+      - name: Build a binary wheel and a source tarball
+        run: uv build
+
+      - name: Check that the data files were packaged
+        run: |
+          unzip -l dist/*.whl | grep -q "tap_developability/Hydrophobicity_and_Charge_Profiler/dat/Hydrophobics.txt"
+          tar tzf dist/*.tar.gz | grep -q "src/tap_developability/Hydrophobicity_and_Charge_Profiler/dat/Hydrophobics.txt"
+
+      - name: Check the distributions' metadata
+        run: uvx twine check --strict dist/*
+
+  # The one check to require in branch protection.  pre-commit has its own
+  # workflow until the repository is public and uses pre-commit.ci.
+  all-checks:
+    name: All checks
+    if: always()
+    needs: [ pytest, pytest-latest, build ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that every job succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done

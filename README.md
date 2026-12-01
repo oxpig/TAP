@@ -98,6 +98,9 @@ the recommended way to install it:
 conda install -c conda-forge -c bioconda tap-developability
 ```
 
+**Note:** TAP's Bioconda package is not available yet, but will follow soon.
+Until then, install TAP from PyPI, as below.
+
 TAP depends on [ANARCI](https://github.com/oxpig/ANARCI) and HMMER from
 Bioconda, and on [ABodyBuilder2](https://github.com/oxpig/ImmuneBuilder),
 [antibody-utils](https://github.com/oxpig/antibody-utils) (which numbers

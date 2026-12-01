@@ -6,6 +6,10 @@ All notable changes to TAP are recorded here.  The format follows
 
 ## Unreleased
 
+### Added
+
+- The Zenodo DOI, 10.5281/zenodo.24723396, in `CITATION.cff` and the README.
+
 ## 2.0.1 (2026-12-01)
 
 ### Added

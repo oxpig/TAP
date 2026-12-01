@@ -11,6 +11,8 @@ abstract: >-
   structural Fv charge symmetry with their distributions across post-Phase-I
   clinical-stage therapeutics.
 type: software
+# The concept DOI, which resolves to the latest version.
+doi: 10.5281/zenodo.24723396
 authors:
   - given-names: Matthew I. J.
     family-names: Raybould

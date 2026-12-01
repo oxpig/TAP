@@ -26,6 +26,7 @@
 [![PyPI](https://img.shields.io/pypi/v/tap-developability)](https://pypi.org/project/tap-developability/)
 [![Bioconda](https://img.shields.io/conda/vn/bioconda/tap-developability)](https://anaconda.org/bioconda/tap-developability)
 [![Licence](https://img.shields.io/badge/licence-BSD--3--Clause-blue)](LICENCE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24723396.svg)](https://doi.org/10.5281/zenodo.24723396)
 
 </div>
 
@@ -83,6 +84,11 @@ If you use TAP, please cite
   doi={10.1073/pnas.1810576116}
 }
 ```
+
+Please also cite the version of TAP that you used.  Each release is archived
+on Zenodo: [10.5281/zenodo.24723396](https://doi.org/10.5281/zenodo.24723396)
+always resolves to the latest release, and its page lists a DOI for each
+version.  [`CITATION.cff`](CITATION.cff) gives both citations.
 
 ## Web tool
 

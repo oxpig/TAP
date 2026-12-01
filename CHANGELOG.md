@@ -6,6 +6,8 @@ All notable changes to TAP are recorded here.  The format follows
 
 ## Unreleased
 
+## 2.0.1 (2026-12-01)
+
 ### Added
 
 - `CITATION.cff`, citing the PNAS 2019 paper, and `CONTRIBUTING.md`.

@@ -50,8 +50,8 @@ keywords:
   - therapeutic antibodies
   - structural bioinformatics
   - bioinformatics
-version: 2.0.0
-date-released: 2026-10-30
+version: 2.0.1
+date-released: 2026-12-01
 preferred-citation:
   type: article
   title: Five computational developability guidelines for therapeutic antibody profiling
